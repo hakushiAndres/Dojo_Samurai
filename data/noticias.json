@@ -10,6 +10,9 @@
     "category": "Eventos",
     "author": "Dojo Samurai Villa Alemana",
     "image": "assets/noticias/Seminario/INOUE_2026.jpg",
+    "imageWidth": 2160,
+    "imageHeight": 2700,
+    "imageWidths": [400, 640, 960, 1440],
     "excerpt": "Confirmada la fecha para el magno evento del Karate JKA con la presencia del maestro Shihan Mitsuo Inoue (8° Dan JKA y Senior Advisor). Exámenes de Dan, Instructor y Juez.",
     "readTime": "3 min de lectura",
     "featured": true,
@@ -27,6 +30,9 @@
     "category": "Aniversario",
     "author": "Dojo Samurai Villa Alemana",
     "image": "assets/noticias/Aniversario/IMG-20260810-WA0001.webp",
+    "imageWidth": 1600,
+    "imageHeight": 1204,
+    "imageWidths": [400, 640],
     "excerpt": "Celebración histórica de medio siglo del Honbu Dojo Samurai JKA Viña del Mar con una multitudinaria clase máster impartida por Sensei Raúl Puchi (6to Dan JKA) y una emotiva jornada de camaradería.",
     "readTime": "2 min de lectura",
     "featured": true,
@@ -60,6 +66,7 @@
     "imageWidth": 1280,
     "imageHeight": 720,
     "imageSmall": "assets/noticias/Hospital-Quilpue/cierre-taller-karate-defensa-personal-hospital-quilpue-800w.webp",
+    "imageWidths": [400, 640, 800, 1280],
     "badgeText": "ACTIVIDAD DEL DOJO",
     "dateModified": "2026-11-14"
   }

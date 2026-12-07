@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const {createHash} = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -47,28 +48,57 @@ test('all public articles contain one component after prose/photos and before co
         const html = fs.readFileSync(path.join(root, 'dist/noticias', slug, 'index.html'), 'utf8');
         assert.equal((html.match(/class="news-share"/g) || []).length, 1);
         assert.ok(html.indexOf('class="news-share"') > html.indexOf('class="single-article-body"'));
-        assert.ok(html.indexOf('class="news-share"') < html.indexOf('<!-- Call to Action Footer -->'));
+        assert.ok(html.indexOf('class="news-share"') < html.indexOf('aria-labelledby="news-visit-title"'));
+        assert.equal((html.match(/class="main-nav home-header"/g) || []).length, 1);
+        assert.equal((html.match(/class="home-footer"/g) || []).length, 1);
         assert.ok(html.includes('Consultar por WhatsApp'));
         assert.ok(html.includes(`<link rel="canonical" href="https://www.samuraijkavalemana.cl/noticias/${slug}/"`));
-        assert.ok(html.includes(`${article.title}\n`));
+        assert.ok(html.includes(`<h1>${article.title}</h1>`));
         assert.ok(html.includes('src="/assets/js/news-share.js?v=1.0"'));
         assert.ok(fs.existsSync(path.join(root, 'dist/assets/js/news-share.js')));
         assert.match(html, /type="button" class="news-share__trigger" aria-expanded="false" aria-controls="news-share-options"/);
     }
 });
 
-test('generated pages preserve the complete previous HTML except the sharing component and its script', () => {
-    const baseline = execFileSync('git', ['-c', `safe.directory=${root.replaceAll('\\', '/')}`, 'show', 'HEAD:build.js'], {cwd: root, encoding: 'utf8'});
-    const generator = baseline.slice(baseline.indexOf('function generateArticleHtml(article)'), baseline.indexOf('function generatePillarHtml('));
-    const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[character]));
-    const context = {escapeHtml, hospitalSlug: 'karate-defensa-personal-hospital-quilpue'};
-    vm.createContext(context);
-    vm.runInContext(generator, context);
-    for (const article of JSON.parse(fs.readFileSync(path.join(root, 'data/noticias.json'))).filter(a => a.status !== 'draft')) {
-        const html = fs.readFileSync(path.join(root, 'dist/noticias', article.slug || article.id, 'index.html'), 'utf8');
-        const stripped = html.replace(/                <section class="news-share"[\s\S]*?<\/section>\r?\n\r?\n/, '')
-            .replace('    <script defer src="/assets/js/news-share.js?v=1.0"></script>\n', '');
-        assert.equal(stripped.replace(/\r\n/g, '\n'), context.generateArticleHtml(article).replace(/\r\n/g, '\n'));
+function editorialSnapshot(html) {
+    const collapse = value => value.replace(/\s+/g, ' ').trim();
+    const plainText = value => collapse(value.replace(/<[^>]+>/g, ' '));
+    const articleStart = html.indexOf('<main');
+    const shareStart = html.indexOf('<section class="news-share"');
+    const bodyStart = html.indexOf('<div class="single-article-body"');
+    const callout = html.match(/<aside class="editorial-callout"[^>]*>[\s\S]*?<\/aside>/)?.[0]
+        || html.split('<!-- Call to Action Footer -->')[1]?.split('</article>')[0];
+    assert.ok(articleStart >= 0 && bodyStart > articleStart && shareStart > bodyStart && callout);
+
+    const head = html.slice(0, html.indexOf('</head>'));
+    const schema = JSON.parse(head.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const metadata = [...head.matchAll(/<title>[^<]+<\/title>|<link\s+rel="canonical"[^>]*>|<meta\s+(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+|article:[^"]+)"[^>]*>/g)]
+        .map(([tag]) => collapse(tag));
+    const prose = [...html.slice(bodyStart, shareStart).matchAll(/<(p|h[2-6]|li|blockquote)\b[^>]*>[\s\S]*?<\/\1>/g)]
+        .map(([fragment]) => collapse(fragment.replace(/\s+style="[^"]*"/g, '')));
+    const pictures = [...html.slice(articleStart, shareStart).matchAll(/<img\b[^>]*>/g)].map(([tag]) => {
+        const value = key => tag.match(new RegExp('\\s' + key + '="([^"]+)"'))?.[1];
+        return [new URL(value('src'), schema.mainEntityOfPage['@id']).pathname, value('width'), value('height'), value('alt')];
+    });
+    const captions = [...html.slice(articleStart, shareStart).matchAll(/<figcaption>([\s\S]*?)<\/figcaption>/g)].map(([, text]) => plainText(text));
+    const contact = [...callout.matchAll(/<(h[23]|p|a)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(([, tag, text]) =>
+        plainText(text).replace(/^(?:🥋|💬|✉️)\s*/u, ''));
+    const contactLinks = [...callout.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(([, href]) =>
+        new URL(href, schema.mainEntityOfPage['@id']).href.replace('/index.html#', '/#'));
+    assert.equal(contactLinks.length, 2);
+    return {metadata, schema, prose, pictures, captions, contact, contactLinks};
+}
+
+test('Aizome preserves approved news metadata, prose, photographs and contact paths', () => {
+    const {sha256BySlug} = require('./fixtures/news-before-aizome.json');
+    const articles = JSON.parse(fs.readFileSync(path.join(root, 'data/noticias.json'))).filter(a => a.status !== 'draft');
+    const slugs = articles.map(article => article.slug || article.id).sort();
+    assert.deepEqual(slugs, Object.keys(sha256BySlug).sort(), 'Each published article needs a reviewed reference');
+    for (const slug of slugs) {
+        const html = fs.readFileSync(path.join(root, 'dist/noticias', slug, 'index.html'), 'utf8');
+        const snapshot = editorialSnapshot(html);
+        const actual = createHash('sha256').update(JSON.stringify(snapshot)).digest('hex');
+        assert.equal(actual, sha256BySlug[slug], slug);
     }
 });
 
@@ -176,8 +206,23 @@ test('component keeps local CSP-compatible scripts, reduced-motion-safe styles a
     assert.match(css, /@media \(max-width: 480px\)/);
     assert.doesNotMatch(css, /!important|animation:|transition:/);
     assert.doesNotMatch(source, /fetch\(|innerHTML|createElement\('script'\)/);
-    for (const file of ['package.json', 'package-lock.json', 'vercel.json', 'script.js', 'analytics-consent.js', 'noticias.html', 'assets/js/news-listing.js']) {
+    for (const file of ['package.json', 'package-lock.json', 'vercel.json']) {
         const previous = execFileSync('git', ['-c', `safe.directory=${root.replaceAll('\\', '/')}`, 'show', `HEAD:${file}`], {cwd: root});
-        assert.equal(fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n'), previous.toString('utf8').replace(/\r\n/g, '\n'), file);
+        const current = fs.readFileSync(path.join(root, file), 'utf8');
+        if (file === 'vercel.json') {
+            assert.equal(current.replace(/\r\n/g, '\n'), previous.toString('utf8').replace(/\r\n/g, '\n'), file);
+            continue;
+        }
+        const actual = JSON.parse(current);
+        const expected = JSON.parse(previous.toString('utf8'));
+        const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+        assert.match(version, /^\d+\.\d+\.\d+$/);
+        assert.equal(actual.version, version, file);
+        actual.version = expected.version;
+        if (file === 'package-lock.json') {
+            assert.equal(actual.packages[''].version, version, file);
+            actual.packages[''].version = expected.packages[''].version;
+        }
+        assert.deepEqual(actual, expected, file);
     }
 });

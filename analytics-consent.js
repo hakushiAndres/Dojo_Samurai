@@ -2,9 +2,11 @@
     'use strict';
 
     const STORAGE_KEY = 'dojo_analytics_consent';
+    const FOCUS_KEY = `${STORAGE_KEY}_focus:${window.location.pathname}`;
     const CONSENT_VERSION = 1;
     const GA4_ID = 'G-J390P89D7E';
     let analyticsLoaded = false;
+    let preferenceTrigger = null;
 
     const readConsent = () => {
         try {
@@ -61,24 +63,32 @@
         document.getElementById('analytics-consent-banner')?.remove();
     };
 
+    const preferenceButtons = () => [...document.querySelectorAll('[data-open-consent]')];
+
     const applyChoice = (choice) => {
         saveConsent(choice);
         removeBanner();
+        const trigger = preferenceTrigger;
+        preferenceTrigger = null;
         if (choice === 'denied' && analyticsLoaded) {
+            if (trigger) {
+                try {
+                    sessionStorage.setItem(FOCUS_KEY, String(preferenceButtons().indexOf(trigger)));
+                } catch (_) { /* Revocation still reloads if storage is unavailable. */ }
+            }
             window.location.reload();
             return;
         }
         if (choice === 'granted') loadAnalytics();
+        trigger?.focus();
         document.dispatchEvent(new CustomEvent('dojo:consent-updated', { detail: { choice } }));
     };
 
-    const showBanner = () => {
-        if (document.getElementById('analytics-consent-banner')) return;
+    const createBanner = () => {
         const banner = document.createElement('aside');
         banner.id = 'analytics-consent-banner';
         banner.className = 'consent-banner';
-        banner.setAttribute('role', 'dialog');
-        banner.setAttribute('aria-modal', 'false');
+        banner.tabIndex = -1;
         banner.setAttribute('aria-labelledby', 'consent-title');
         banner.innerHTML = `
             <div class="consent-banner__content">
@@ -96,12 +106,29 @@
             const button = event.target.closest('[data-consent-choice]');
             if (button) applyChoice(button.dataset.consentChoice);
         });
-        document.body.appendChild(banner);
+        return banner;
+    };
+
+    const showBanner = (trigger) => {
+        const existing = document.getElementById('analytics-consent-banner');
+        if (existing && !trigger) return;
+        const banner = existing || createBanner();
+        const anchor = trigger
+            ? trigger.closest('footer, section') || trigger
+            : document.querySelector('h1')?.closest('header');
+        if (anchor) anchor.after(banner);
+        else document.body.appendChild(banner);
+
+        if (trigger) {
+            preferenceTrigger = trigger;
+            banner.focus({ preventScroll: true });
+            banner.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }
     };
 
     window.DojoConsent = {
         getChoice: readConsent,
-        open: showBanner,
+        open: () => showBanner(),
         reset: () => {
             try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* no-op */ }
             showBanner();
@@ -113,11 +140,25 @@
         if (choice === 'granted') loadAnalytics();
         else if (!choice) showBanner();
 
-        document.querySelectorAll('[data-open-consent]').forEach((button) => {
-            button.addEventListener('click', showBanner);
+        const buttons = preferenceButtons();
+        buttons.forEach((button) => {
+            button.addEventListener('click', () => showBanner(button));
         });
+
+        if (choice === 'denied') {
+            try {
+                const index = sessionStorage.getItem(FOCUS_KEY);
+                if (index !== null) {
+                    sessionStorage.removeItem(FOCUS_KEY);
+                    buttons[Number(index)]?.focus();
+                }
+            } catch (_) { /* Consent does not depend on restoring focus. */ }
+        }
     };
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize);
-    else initialize();
+    if (document.readyState === 'loading') {
+        // The built page loads this just after its heading, before the following content.
+        if (!readConsent()) showBanner();
+        document.addEventListener('DOMContentLoaded', initialize);
+    } else initialize();
 })();

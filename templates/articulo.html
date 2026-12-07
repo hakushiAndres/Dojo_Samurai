@@ -3,30 +3,32 @@
 <head>
 {{head}}
 </head>
-<body class="articles-page">
-{{navigation}}
-    <main id="contenido" class="articles-main">
-        <div class="container articles-reading-container">
-            <nav class="articles-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true">/</span><a href="/articulos/">Artículos</a><span aria-hidden="true">/</span><span aria-current="page">{{title}}</span></nav>
-            <article class="articles-reading">
-                <header class="articles-reading-header">
-                    <p class="articles-eyebrow">{{label}}</p>
+<body class="home-editorial editorial-page editorial-reading">
+    <!-- SITE_NAV -->
+    <main id="contenido" tabindex="-1">
+        <article>
+            <header class="editorial-masthead">
+                <div class="home-shell editorial-masthead__inner">
+                    <nav class="editorial-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true">/</span><a href="/articulos/">Artículos</a></nav>
+                    <p class="home-label">{{label}}</p>
                     <h1>{{title}}</h1>
-                    <p class="articles-byline">Por {{author}} · <time datetime="{{datePublished}}">{{dateFormatted}}</time></p>
-                </header>
-{{image}}
-                <div class="articles-prose">
-{{content}}
+                    <p class="editorial-meta">Por {{author}} · <time datetime="{{datePublished}}">{{dateFormatted}}</time></p>
                 </div>
-                <aside class="articles-cta" aria-label="Coordina tu primera clase">
-                    <p class="articles-eyebrow">TU PRIMER PASO EN EL DOJO</p>
-                    <p>Conversemos para coordinar tu primera visita y resolver tus dudas sobre las clases.</p>
-                    <a class="btn btn-primary" href="{{whatsappHref}}" target="_blank" rel="noopener noreferrer" data-track-event="click_whatsapp" data-track-intent="clase_prueba" data-track-placement="articulo" data-track-content-type="articulo" data-track-content-slug="{{slug}}">Reserva tu clase de prueba</a>
-                </aside>
-                <a class="articles-back" href="/articulos/">← Volver a Artículos</a>
-            </article>
-        </div>
+            </header>
+            <div class="editorial-surface editorial-reading__surface">
+{{image}}
+                <div class="editorial-prose">
+{{content}}
+                    <aside class="editorial-callout" aria-label="Coordina tu primera clase">
+                        <p class="home-label">Tu primer paso en el dojo</p>
+                        <p>Conversemos para coordinar tu primera visita y resolver tus dudas sobre las clases.</p>
+                        <a class="home-button home-button--red" href="{{whatsappHref}}" target="_blank" rel="noopener noreferrer" data-track-event="click_whatsapp" data-track-intent="clase_prueba" data-track-placement="articulo" data-track-content-type="articulo" data-track-content-slug="{{slug}}">Reserva tu clase de prueba</a>
+                    </aside>
+                    <a class="home-text-link" href="/articulos/">← Volver a Artículos</a>
+                </div>
+            </div>
+        </article>
     </main>
-{{footer}}
+    <!-- SITE_FOOTER -->
 </body>
 </html>

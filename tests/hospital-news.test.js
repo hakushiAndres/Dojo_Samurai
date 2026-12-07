@@ -10,9 +10,11 @@ const source = JSON.parse(fs.readFileSync(path.join(root, 'data/noticias.json'),
 const article = source.find(item => item.slug === slug);
 const listingApi = require('../assets/js/news-listing');
 const preamble = fs.readFileSync(path.join(root, 'build.js'), 'utf8').split("const siteUrl =")[0];
-function validate(candidate) {
-    return vm.runInNewContext(preamble + '\npublicNews;', {
+function validate(candidate, homepage) {
+    const check = homepage ? 'withPublicHomePhotos(homepage)' : 'publicNews';
+    return vm.runInNewContext(preamble + '\n' + check, {
         __dirname: root, process: {argv: []},
+        homepage,
         require: name => name === 'fs' ? {readFileSync: () => JSON.stringify([candidate])} : require(name)
     });
 }
@@ -27,11 +29,22 @@ test('photographic publication fails with each missing privacy approval and inva
     }
     assert.throws(() => validate({...article, publicationMode: undefined}), /Hospital de Quilpu/);
 });
+test('Home publishes Hospital photograph references only in the approved photographic mode', () => {
+    const homepage = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const approved = validate(article, homepage);
+    assert.equal((approved.match(/<img\b[^>]*\/Hospital-Quilpue\//g) || []).length, 3);
+    for (const candidate of [{...article, status: 'draft'}, {...article, publicationMode: 'text-only'}]) {
+        const restricted = validate(candidate, homepage);
+        assert.doesNotMatch(restricted, /Hospital-Quilpue|karate-defensa-personal-hospital-quilpue|HOSPITAL_PHOTOS_/);
+        assert.match(restricted, /Andrés Castro Fernández/);
+    }
+});
 test('text-only publication removes photo figures and references while retaining approved prose', () => {
     const [publicArticle] = validate({...article, publicationMode: 'text-only', publicationChecks: {participants:false,minorGuardian:false,certificatesReviewed:false}});
     assert.equal(publicArticle.content, article.content.replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/g, ''));
     assert.doesNotMatch(JSON.stringify(publicArticle), /Hospital-Quilpue/);
     assert.equal(publicArticle.image, 'assets/ui/animacion/jka_logo.png');
+    assert.equal(publicArticle.imageWidths, undefined);
     assert.deepEqual(article.publicationChecks, {participants: true, minorGuardian: true, certificatesReviewed: true});
 });
 test('built article, listing, public data and sitemap publish the authorized photographic version', () => {
@@ -74,21 +87,20 @@ test('built article, listing, public data and sitemap publish the authorized pho
     assert.ok(html.includes('property="og:image" content="' + schema.image[0] + '"'));
     assert.ok(html.includes('name="twitter:image" content="' + schema.image[0] + '"'));
     const assets = fs.readdirSync(path.join(root, 'dist/assets/noticias/Hospital-Quilpue'));
-    assert.equal(assets.length, 6);
+    assert.equal(assets.filter(name => name.includes('-display-')).length, 8);
+    assert.equal(assets.filter(name => !name.includes('-display-')).length, 6);
     for (const asset of assets) assert.deepEqual(fs.readFileSync(path.join(root, 'dist/assets/noticias/Hospital-Quilpue', asset)), fs.readFileSync(path.join(root, 'assets/noticias/Hospital-Quilpue', asset)));
     assert.equal(fs.existsSync(path.join(root, 'dist/assets/noticias/noticia_hospital_quilpue_web')), false);
 });
 
 test('live listing renderer puts the latest featured publication first with institutional badge and responsive cover', () => {
-    const client = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
-    const renderer = client.slice(client.indexOf('    const createNewsCardHTML ='), client.indexOf('    // Modal Reader Logic'));
-    const filtering = client.slice(client.indexOf('    const filterAndRenderNoticias ='), client.indexOf('    let activeCategory ='));
-    const container = {innerHTML: ''};
-    vm.runInNewContext(renderer + filtering + '\nfilterAndRenderNoticias();', {
-        allNewsArticles: source, noticiasGridContainer: container, activeCategory: 'all', searchQuery: '', listingApi
-    });
-    assert.equal(container.innerHTML.match(/data-id="([^"]+)"/)[1], slug);
-    const first = container.innerHTML.split('</article>')[0];
+    const {grid, search} = startListing();
+    search.value = 'quilpué';
+    search.handlers.input({target:search});
+    search.value = '';
+    search.handlers.input({target:search});
+    assert.equal(cardIds(grid.innerHTML)[0], slug);
+    const first = grid.innerHTML.split('</article>')[0];
     assert.ok(first.includes('ACTIVIDAD DEL DOJO'));
     assert.ok(first.includes('news-hero-card'));
     assert.ok(first.includes('-800w.webp 800w'));
@@ -96,7 +108,11 @@ test('live listing renderer puts the latest featured publication first with inst
     const {webpDimensions} = require('../scripts/gallery-build');
     for (const name of fs.readdirSync(path.join(root, 'assets/noticias/Hospital-Quilpue'))) {
         const size = webpDimensions(fs.readFileSync(path.join(root, 'assets/noticias/Hospital-Quilpue', name)));
-        assert.deepEqual(size, name.startsWith('cierre-') ? (name.includes('-800w') ? {width:800,height:450} : {width:1280,height:720}) : (name.includes('-800w') ? {width:450,height:800} : {width:720,height:1280}));
+        const landscape = name.startsWith('cierre-');
+        const variant = name.match(/-display-(\d+)w\.webp$/);
+        const width = variant ? Number(variant[1]) : name.includes('-800w') ? (landscape ? 800 : 450) : (landscape ? 1280 : 720);
+        const height = Math.round(width * (landscape ? 9 / 16 : 16 / 9));
+        assert.deepEqual(size, {width, height});
     }
 });
 
@@ -139,7 +155,7 @@ test('future publications use featured priority, publication/event date and a de
 
 // Execute the actual news initialization and event handlers, with the built
 // snapshot and initial cards. Width cannot alter a single shared DOM order.
-function startListing({width = 1440, snapshot, missingApi = false} = {}) {
+function startListing({width = 1440, snapshot, initial, missingApi = false} = {}) {
     const html = listingHtml();
     const elements = new Map();
     const element = (id, extra = {}) => {
@@ -147,17 +163,28 @@ function startListing({width = 1440, snapshot, missingApi = false} = {}) {
         const node = {handlers, addEventListener: (event, handler) => { handlers[event] = handler; }, ...extra};
         elements.set(id, node); return node;
     };
-    const grid = element('noticias-grid-container', {innerHTML: initialCards(html)});
+    const grid = element('noticias-grid-container', {innerHTML: initial ?? initialCards(html)});
     const search = element('news-search-input', {value:''});
+    const announcements = [];
+    Object.defineProperty(element('news-results-status'), 'textContent', {set: value => announcements.push(value)});
     element('news-listing-data', {textContent: snapshot === undefined ? JSON.stringify(listingSnapshot(html)) : snapshot});
-    const categories = ['all','Comunidad','Eventos','Torneos'].map(category => element(category, {
-        classList: {add(){},remove(){}}, getAttribute: () => category
-    }));
+    const categories = ['all','Comunidad','Eventos','Torneos'].map(category => {
+        const attrs = {'data-category': category, 'aria-pressed': String(category === 'all')};
+        return element(category, {
+            classList: {toggle(){}},
+            getAttribute: (name = 'data-category') => attrs[name],
+            setAttribute: (name, value) => { attrs[name] = value; }
+        });
+    });
+    const timers = new Map();
+    let timerId = 0;
     let fetches = 0;
     const context = {
         window: {innerWidth:width,location:{search:''}},
         document: {getElementById:id=>elements.get(id)||null,querySelectorAll:()=>categories,addEventListener(){}},
-        URLSearchParams, console:{warn(){},log(){}}, setTimeout(){},
+        URLSearchParams, console:{warn(){},log(){}},
+        setTimeout: callback => { timers.set(++timerId, callback); return timerId; },
+        clearTimeout: id => timers.delete(id),
         fetch: () => { fetches++; throw new Error('Listing must not fetch stale fallback data'); }
     };
     vm.createContext(context);
@@ -169,7 +196,8 @@ function startListing({width = 1440, snapshot, missingApi = false} = {}) {
     const start = client.indexOf("    if (!document.getElementById('home-news-grid')");
     const end = client.lastIndexOf('});');
     vm.runInContext('(function(){\n' + client.slice(start,end) + '\n})();', context);
-    return {grid, search, categories, context, fetches:()=>fetches};
+    return {grid, search, categories, context, announcements, fetches:()=>fetches,
+        flushAnnouncements() { for (const callback of timers.values()) callback(); timers.clear(); }};
 }
 
 test('desktop and mobile initialization keep the initial order, featured cover and zero duplicate cards', () => {
@@ -205,6 +233,54 @@ test('real category and search handlers filter and restore the ordered list with
     page.search.value = 'distancia y desescalamiento'; // excerpt search
     page.search.handlers.input({target:page.search});
     assert.deepEqual(cardIds(page.grid.innerHTML), [slug]);
+});
+
+test('search matches accented, unaccented, case and repeated-space variants', () => {
+    const page = startListing();
+    for (const value of ['quilpué', 'quilpue', 'QUILPUÉ', 'QUILPUE', '  HOSPITAL \t DE   QUILPUE  ']) {
+        page.search.value = value;
+        page.search.handlers.input({target:page.search});
+        assert.deepEqual(cardIds(page.grid.innerHTML), [slug], value);
+    }
+});
+
+test('empty matches use different wording from a genuinely unpublished listing', () => {
+    const page = startListing();
+    page.search.value = 'sin resultados 123';
+    page.search.handlers.input({target:page.search});
+    assert.match(page.grid.innerHTML, /No se encontraron coincidencias/);
+    assert.doesNotMatch(page.grid.innerHTML, /No hay noticias publicadas/);
+
+    const initial = listingApi.renderEmptyState(false);
+    const unpublished = startListing({snapshot: '[]', initial});
+    unpublished.search.value = 'quilpue';
+    unpublished.search.handlers.input({target:unpublished.search});
+    assert.equal(unpublished.grid.innerHTML, initial);
+    assert.match(unpublished.grid.innerHTML, /No hay noticias publicadas aún/);
+});
+
+test('the selected filter is exposed and the status announces only settled result changes', () => {
+    assert.match(listingHtml(), /id="news-results-status" role="status" aria-atomic="true"><\/p>/);
+    assert.match(listingHtml(), /data-category="all" aria-pressed="true"/);
+    const page = startListing();
+    const type = value => { page.search.value = value; page.search.handlers.input({target:page.search}); };
+    type('sin coincidencias 123');
+    type('quilpue');
+    assert.deepEqual(page.announcements, []);
+    page.flushAnnouncements();
+    assert.deepEqual(page.announcements, ['1 noticia encontrada para «quilpue».']);
+    type('  QUILPUÉ  ');
+    page.flushAnnouncements();
+    assert.equal(page.announcements.length, 1);
+
+    const selected = page.categories.find(button => button.getAttribute() === 'Eventos');
+    selected.handlers.click();
+    assert.deepEqual(page.categories.filter(button => button.getAttribute('aria-pressed') === 'true'), [selected]);
+    page.flushAnnouncements();
+    assert.match(page.announcements[1], /No se encontraron coincidencias/);
+    selected.handlers.click();
+    page.flushAnnouncements();
+    assert.equal(page.announcements.length, 2);
 });
 
 test('missing enhancement or invalid snapshot preserves initial cards and never restores the legacy fallback', () => {

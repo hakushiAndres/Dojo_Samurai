@@ -11,76 +11,61 @@
             || compareText(String(b.datePublished || b.date || ''), String(a.datePublished || a.date || ''))
             || compareText(articleKey(a), articleKey(b));
     }
+    const normalizeSearch = value => String(value || '').normalize('NFD')
+        .replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
     function selectArticles(articles, category = 'all', search = '') {
-        const query = search.trim().toLowerCase();
+        const query = normalizeSearch(search);
         return articles.filter(article => article.status !== 'draft'
             && (category === 'all' || article.category === category)
-            && (!query || String(article.title || '').toLowerCase().includes(query)
-                || String(article.excerpt || '').toLowerCase().includes(query)))
+            && (!query || normalizeSearch(article.title).includes(query)
+                || normalizeSearch(article.excerpt).includes(query)))
             .sort(compareArticles);
     }
-    const renderCard = (input, index = 0) => {
+    function responsiveImageAttributes(article, sizes) {
+        if (!Array.isArray(article.imageWidths) || !article.imageWidths.length) return '';
+        const stem = article.image.replace(/\.(?:jpe?g|webp)$/i, '');
+        const sources = article.imageWidths.map(width => `/${escapeHtml(stem)}-display-${Number(width)}w.webp ${Number(width)}w`);
+        if (article.imageWidths.at(-1) < article.imageWidth) {
+            sources.push(`/${escapeHtml(article.image)} ${Number(article.imageWidth)}w`);
+        }
+        return `srcset="${sources.join(', ')}" sizes="${sizes}" width="${Number(article.imageWidth)}" height="${Number(article.imageHeight)}"`;
+    }
+    function renderCard(input, index = 0) {
         const article = Object.fromEntries(Object.entries(input).map(([key, value]) => [key, typeof value === 'string' ? escapeHtml(value) : value]));
         const isFeatured = article.featured === true;
-        const isGoldTheme = article.category === 'Aniversario' || article.id.includes('aniversario');
-        const themeClass = isGoldTheme ? 'gold-theme' : '';
-        const badgeStripText = article.badgeText || (isGoldTheme ? '🏆 DESTACADO DEL MES' : '🔥 NOTICIA DESTACADA');
-        const badgeTag = isGoldTheme ? '🏆' : '📜';
-        const articleSlug = article.slug || article.id;
-        const articleUrl = `/noticias/${articleSlug}/`;
-        const hospitalPhoto = articleSlug === 'karate-defensa-personal-hospital-quilpue' && article.image.includes('Hospital-Quilpue/');
-        const photoAttributes = hospitalPhoto ? `srcset="${article.imageSmall} 800w, ${article.image} 1280w" sizes="(max-width: 768px) 100vw, 50vw" width="1280" height="720" decoding="async"` : '';
-
-        if (isFeatured) {
-            return `
-                <article class="news-card news-hero-card ${themeClass}" data-id="${article.id}" style="grid-column: 1 / -1;">
-                    <div class="news-hero-badge-strip">
-                        <span>${badgeStripText}</span>
-                        <span>JKA CHILE 2026</span>
-                    </div>
-                    <div class="news-hero-grid">
-                        <div class="news-hero-img-wrapper">
-                            <img src="${article.image}" alt="${article.imageAlt || article.title}" class="news-hero-img" loading="lazy" ${photoAttributes}>
-                            <span class="news-category-badge badge-red">${hospitalPhoto ? '' : badgeTag + ' '}${article.category}</span>
-                        </div>
-                        <div class="news-hero-body">
-                            <div class="news-card-meta">
-                                <span class="news-date">📅 ${article.dateFormatted}</span>
-                                <span class="news-read-time">⏱️ ${article.readTime}</span>
-                            </div>
-                            <h3 class="news-hero-title">${article.title}</h3>
-                            <p class="news-hero-excerpt">${article.excerpt}</p>
-                            <div class="news-card-footer-action">
-                                <a href="${articleUrl}" class="btn btn-primary news-read-more-btn">
-                                    Leer noticia completa ➔
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-            `;
-        }
+        const lead = isFeatured && index === 0;
+        const url = '/noticias/' + (article.slug || article.id) + '/';
+        const badge = lead ? article.badgeText || 'Noticia destacada' : '';
+        const sizes = lead
+            ? '(max-width: 760px) calc(100vw - 2.5rem), (max-width: 1280px) 54vw, 676px'
+            : '(max-width: 760px) calc(100vw - 2.5rem), (max-width: 1280px) 48vw, 592px';
+        const dimensions = responsiveImageAttributes(input, sizes)
+            || (article.imageWidth && article.imageHeight ? `width="${Number(article.imageWidth)}" height="${Number(article.imageHeight)}"` : '');
 
         return `
-            <article class="news-card modern-card" data-id="${article.id}">
-                <div class="news-card-img-wrapper">
-                    <img src="${article.image}" alt="${article.title}" class="news-card-img" loading="lazy">
-                    <span class="news-category-badge">🏆 ${article.category}</span>
+            <article class="news-card ${isFeatured ? 'news-hero-card' : 'modern-card'}" data-id="${article.id}">
+                <div class="editorial-news-card__media">
+                    <img src="/${article.image}" alt="${article.imageAlt || article.title}" class="${lead ? 'news-hero-img' : 'news-card-img'}" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" ${dimensions}>
                 </div>
-                <div class="news-card-body">
-                    <div class="news-card-meta">
-                        <span class="news-date">📅 ${article.dateFormatted}</span>
-                        <span class="news-read-time">⏱️ ${article.readTime}</span>
-                    </div>
-                    <h3 class="news-card-title">${article.title}</h3>
-                    <p class="news-card-excerpt">${article.excerpt}</p>
-                    <a href="${articleUrl}" class="btn btn-primary news-read-more-btn">Leer noticia completa ➔</a>
+                <div class="editorial-news-card__body">
+                    <p class="home-label">${article.category}${badge && badge !== article.category ? ' · ' + badge : ''}</p>
+                    <p class="editorial-meta"><time datetime="${article.date || article.datePublished}">${article.dateFormatted}</time> · ${article.readTime}</p>
+                    <h2><a href="${url}">${article.title}</a></h2>
+                    <p class="editorial-news-card__excerpt">${article.excerpt}</p>
+                    <a href="${url}" class="home-text-link news-read-more-btn">Leer noticia completa <span aria-hidden="true">→</span></a>
                 </div>
             </article>
         `;
-    };
-
+    }
 
     const renderCards = articles => selectArticles(articles).map(renderCard).join('');
-    return { compareArticles, selectArticles, renderCard, renderCards };
+    const emptyTitle = hasPublishedArticles => hasPublishedArticles
+        ? 'No se encontraron coincidencias'
+        : 'No hay noticias publicadas aún';
+    const renderEmptyState = hasPublishedArticles => `
+                <div class="news-no-results">
+                    <h2>${emptyTitle(hasPublishedArticles)}</h2>
+                    <p>${hasPublishedArticles ? 'Prueba con otra búsqueda o cambia el filtro.' : 'Pronto compartiremos novedades del dojo.'}</p>
+                </div>`;
+    return { compareArticles, selectArticles, responsiveImageAttributes, renderCard, renderCards, emptyTitle, renderEmptyState };
 });

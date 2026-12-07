@@ -165,7 +165,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (menuToggle && navLinks) {
         // The full-height mobile overlay is modal; desktop navigation is not.
-        const mobileViewport = window.matchMedia('(max-width: 768px)');
+        const mobileViewport = window.matchMedia(menuToggle.closest('.home-header')
+            ? '(max-width: 1090px)' : '(max-width: 768px)');
         let menuOpener = null;
         let previousOverflow = '';
         let inertElements = [];
@@ -317,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const isNameValid = nameVal.length >= 2;
         const isEmailValid = isValidEmail(emailVal);
-        const isPhoneValid = phoneVal.length >= 8;
+        const isPhoneValid = phoneVal.length >= 8 && phoneInput.validity.valid;
         const isMessageValid = messageVal.length > 0 && messageVal.length <= 500;
 
         const isFormValid = isNameValid && isEmailValid && isPhoneValid && isMessageValid;
@@ -1242,6 +1243,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Render Homepage 3 Latest Articles
     const homeNewsContainer = document.getElementById('home-news-grid');
+    const homeLeadPhoto = homeNewsContainer?.querySelector('[data-home-lead-photo]');
+    const homeLeadId = homeLeadPhoto?.closest('[data-id]')?.dataset.id;
     const renderHomeNews = () => {
         if (!homeNewsContainer) return;
         if (allNewsArticles.length === 0) {
@@ -1253,8 +1256,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
         } else {
-            const latestThree = allNewsArticles.slice(0, 3);
+            const orderedNews = window.DojoNewsListing?.selectArticles(allNewsArticles) ?? allNewsArticles;
+            const latestThree = orderedNews.slice(0, 3);
             homeNewsContainer.innerHTML = latestThree.map((art, idx) => createNewsCardHTML(art, idx)).join('');
+            const featuredCard = homeNewsContainer.firstElementChild;
+            if (homeLeadPhoto && featuredCard?.dataset.id === homeLeadId) {
+                featuredCard.querySelector('.news-hero-img')?.replaceWith(homeLeadPhoto.cloneNode());
+            }
         }
     };
 
@@ -1271,45 +1279,62 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Render Full News Listing Page (/noticias)
-    const noticiasGridContainer = document.getElementById('noticias-grid-container');
+    const noticiasGridContainer = listingGrid;
     const newsSearchInput = document.getElementById('news-search-input');
     const newsFilterBtns = document.querySelectorAll('.news-filter-btn');
-
-    const filterAndRenderNoticias = () => {
-        if (!noticiasGridContainer) return;
-        const filtered = listingApi.selectArticles(allNewsArticles, activeCategory, searchQuery);
-
-        if (filtered.length === 0) {
-            noticiasGridContainer.innerHTML = `
-                <div class="news-no-results" style="grid-column: 1/-1; text-align: center; padding: 4rem 1.5rem; background: #ffffff; border-radius: 16px; border: 1px dashed #cbd5e1;">
-                    <span class="no-results-icon" style="font-size: 3rem; display: block; margin-bottom: 1rem;">📰</span>
-                    <h3 style="color: #0f172a; margin-bottom: 0.5rem; font-weight: 800;">No hay noticias publicadas aún</h3>
-                    <p style="color: #64748b;">Pronto compartiremos los nuevos comunicados y novedades oficiales de Dojo Samurai Villa Alemana.</p>
-                </div>
-            `;
-        } else {
-            noticiasGridContainer.innerHTML = listingApi.renderCards(filtered);
-        }
-    };
-
+    const newsResultsStatus = document.getElementById('news-results-status');
+    const resultKey = articles => JSON.stringify(articles.map(article => article.slug || article.id));
     let activeCategory = 'all';
     let searchQuery = '';
+    let renderedKey = resultKey(allNewsArticles);
+    let announcedKey = renderedKey;
+    let announcement;
+
+    const filterAndRenderNoticias = () => {
+        const filtered = listingApi.selectArticles(allNewsArticles, activeCategory, searchQuery);
+        const key = resultKey(filtered);
+        const hasPublishedArticles = allNewsArticles.length > 0;
+        if (key !== renderedKey) {
+            noticiasGridContainer.innerHTML = filtered.length
+                ? listingApi.renderCards(filtered)
+                : listingApi.renderEmptyState(hasPublishedArticles);
+            renderedKey = key;
+        }
+
+        if (!newsResultsStatus) return;
+        clearTimeout(announcement);
+        if (key === announcedKey) return;
+        const count = filtered.length;
+        const queryContext = searchQuery ? ` para «${searchQuery}»` : '';
+        const categoryContext = activeCategory === 'all' ? '' : ` en ${activeCategory}`;
+        const context = queryContext + categoryContext;
+        const message = count
+            ? `${count} ${count === 1 ? 'noticia encontrada' : 'noticias encontradas'}${context}.`
+            : `${listingApi.emptyTitle(hasPublishedArticles)}${hasPublishedArticles ? context : ''}.`;
+        announcement = setTimeout(() => {
+            newsResultsStatus.textContent = message;
+            announcedKey = key;
+        }, 300);
+    };
 
     if (noticiasGridContainer) {
-        filterAndRenderNoticias();
-
         if (newsSearchInput) {
             newsSearchInput.addEventListener('input', (e) => {
-                searchQuery = e.target.value.trim();
+                searchQuery = e.target.value.trim().replace(/\s+/g, ' ');
                 filterAndRenderNoticias();
             });
         }
 
         newsFilterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
-                newsFilterBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                activeCategory = btn.getAttribute('data-category');
+                const category = btn.getAttribute('data-category');
+                if (category === activeCategory) return;
+                activeCategory = category;
+                newsFilterBtns.forEach(button => {
+                    const selected = button === btn;
+                    button.classList.toggle('active', selected);
+                    button.setAttribute('aria-pressed', String(selected));
+                });
                 filterAndRenderNoticias();
             });
         });
@@ -1340,7 +1365,29 @@ document.addEventListener('DOMContentLoaded', () => {
     // an older network response or Home's legacy fallback replace those cards.
     if (noticiasGridContainer) return;
 
-    // Homepage data loading remains unchanged.
+    // A direct fragment can move when the Home news cards finish loading.
+    const fragmentId = window.location.hash.slice(1);
+    const initialFragment = ['about', 'classes', 'planes', 'gallery', 'contact', 'location'].includes(fragmentId)
+        ? document.getElementById(fragmentId)
+        : null;
+    const fragmentScroll = initialFragment && new AbortController();
+    if (fragmentScroll) {
+        const stop = () => fragmentScroll.abort();
+        for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'hashchange']) {
+            window.addEventListener(event, stop, { passive: true, signal: fragmentScroll.signal });
+        }
+    }
+
+    const alignInitialFragment = () => {
+        if (fragmentScroll.signal.aborted) return;
+        fragmentScroll.abort();
+        if (document.activeElement !== initialFragment || !initialFragment.matches(':target')) return;
+        const margin = Number.parseFloat(getComputedStyle(initialFragment).scrollMarginTop);
+        if (Math.abs(initialFragment.getBoundingClientRect().top - margin) > 1) {
+            initialFragment.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+    };
+
     fetch('data/noticias.json?v=' + Date.now())
         .then(res => {
             if (!res.ok) throw new Error('Noticias JSON offline');
@@ -1350,12 +1397,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (Array.isArray(data) && data.length > 0) {
                 allNewsArticles = data;
                 renderHomeNews();
-                if (noticiasGridContainer) {
-                    filterAndRenderNoticias();
-                }
             }
         })
         .catch(err => {
             console.log('Using pre-bundled news articles data.');
+        })
+        .finally(() => {
+            if (!fragmentScroll) return;
+            const afterLayout = () => window.requestAnimationFrame(alignInitialFragment);
+            if (document.readyState === 'complete') afterLayout();
+            else window.addEventListener('load', afterLayout, { once: true });
         });
 });

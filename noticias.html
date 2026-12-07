@@ -41,75 +41,45 @@
     <link rel="manifest" href="/site.webmanifest">
 
     <!-- Typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap"></noscript>
+    <link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/fonts/outfit.css">
 
-    <link rel="stylesheet" href="styles.css?v=95.1">
+    <link rel="stylesheet" href="styles.css?v=95.3">
 
     <!-- Optional analytics are loaded only after the visitor grants consent. -->
-    <script defer src="/analytics-consent.js?v=1.0"></script>
-    <noscript><style>@media(max-width:768px){.main-nav{position:relative}.main-nav .nav-container{flex-wrap:wrap}.main-nav .nav-links{position:static;transform:none;opacity:1;visibility:visible;pointer-events:auto;height:auto;flex-direction:row;flex-wrap:wrap;gap:.5rem 1rem;padding:1rem}.main-nav .menu-toggle{display:none}}</style></noscript>
+    <script defer src="/analytics-consent.js?v=1.3"></script>
 </head>
 
-<body>
-
-    <!-- Main Navigation Header -->
-    <nav id="navbar" class="main-nav">
-        <div class="nav-container">
-            <a href="index.html#hero" class="logo">
-                <span class="logo-icon"><img src="assets/ui/animacion/jka_logo.png" alt="Logo JKA" width="35" height="35" decoding="async"></span> Dojo Samurai JKA Villa Alemana
-            </a>
-            <ul class="nav-links" id="nav-links">
-                <li><a href="index.html#about">Nosotros</a></li>
-                <li><a href="/karate-shotokan-jka/">Shotokan JKA</a></li>
-                <li><a href="index.html#grados">Grados</a></li>
-                <li><a href="/#planes">Planes y horarios</a></li>
-                <li><a href="/articulos/">Artículos</a></li>
-                <li><a href="/noticias" class="active-nav">Noticias</a></li>
-                <li><a href="index.html#contact">Contacto</a></li>
-            </ul>
-            <button type="button" class="menu-toggle" id="mobile-menu" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="nav-links">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </button>
-        </div>
-    </nav>
-
-    <!-- News Page Hero Header -->
-    <header class="news-hero-section">
-        <div class="container">
-            <div class="news-hero-content">
-                <span class="badge news-header-badge">NOTICIAS DEL DOJO</span>
-                <h1 class="news-hero-title">Noticias y Novedades del Dojo</h1>
-                <p class="news-hero-desc">
-                    Explora los logros de nuestros competidores, comunicados de horarios, exámenes de grado y novedades oficiales de Dojo Samurai JKA Villa Alemana.
-                </p>
+<body class="home-editorial editorial-page editorial-news-list">
+    <!-- SITE_NAV -->
+    <main id="main-content" tabindex="-1">
+        <header class="editorial-masthead">
+            <div class="home-shell editorial-masthead__inner">
+                <nav class="editorial-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Noticias</span></nav>
+                <p class="home-label">Noticias del dojo</p>
+                <h1>Noticias y Novedades del Dojo</h1>
+                <p class="editorial-deck">Explora los logros de nuestros competidores, comunicados de horarios, exámenes de grado y novedades oficiales de Dojo Samurai JKA Villa Alemana.</p>
             </div>
-        </div>
-    </header>
-
-    <!-- Main News Listing Section -->
-    <main id="main-content" class="news-page-main section" style="background-color: var(--gray-light);">
-        <div class="container">
-
+        </header>
+        <div class="home-shell editorial-news-list__content">
             <!-- Filter & Search Toolbar -->
             <div class="news-toolbar">
-                <div class="news-categories-filter">
-                    <button class="news-filter-btn active" data-category="all">Todas</button>
-                    <button class="news-filter-btn" data-category="Torneos">🏆 Torneos</button>
-                    <button class="news-filter-btn" data-category="Clases y Horarios">⏰ Horarios</button>
-                    <button class="news-filter-btn" data-category="Eventos">📜 Eventos</button>
-                    <button class="news-filter-btn" data-category="Comunidad">🥋 Comunidad</button>
+                <div class="news-categories-filter" role="group" aria-label="Filtrar noticias por categoría">
+                    <button type="button" class="news-filter-btn active" data-category="all" aria-pressed="true">Todas</button>
+                    <button type="button" class="news-filter-btn" data-category="Torneos" aria-pressed="false">Torneos</button>
+                    <button type="button" class="news-filter-btn" data-category="Clases y Horarios" aria-pressed="false">Horarios</button>
+                    <button type="button" class="news-filter-btn" data-category="Eventos" aria-pressed="false">Eventos</button>
+                    <button type="button" class="news-filter-btn" data-category="Comunidad" aria-pressed="false">Comunidad</button>
                 </div>
                 <div class="news-search-box">
-                    <span class="search-icon">🔍</span>
-                    <input type="text" id="news-search-input" placeholder="Buscar noticia por título o palabra clave...">
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4" stroke-linecap="round"/>
+                    </svg>
+                    <input type="text" id="news-search-input" aria-label="Buscar noticias" placeholder="Buscar por título o palabra clave">
                 </div>
             </div>
 
+            <p id="news-results-status" role="status" aria-atomic="true"></p>
             <!-- Cards and fallback data are generated from data/noticias.json. -->
             <div id="noticias-grid-container" class="news-cards-grid">
                 <!-- NOTICIAS_INICIO -->
@@ -144,63 +114,7 @@
         </div>
     </div>
 
-    <!-- Institutional Site Footer -->
-    <footer id="footer" class="site-footer">
-        <div class="container footer-container">
-            <div class="footer-grid">
-                <!-- Column 1: Brand -->
-                <div class="footer-col footer-brand-col">
-                    <h3 class="footer-brand-title">DOJO SAMURAI VILLA ALEMANA</h3>
-                    <p class="footer-brand-desc">
-                        Promoviendo el Karate-Do tradicional de la Japan Karate Association (JKA) en Villa Alemana. Formación integral, salud y disciplina marcial.
-                    </p>
-                </div>
-
-                <!-- Column 2: Quick Links -->
-                <div class="footer-col">
-                    <h4 class="footer-col-title">NAVEGACIÓN</h4>
-                    <ul class="footer-links-list">
-                        <li><a href="index.html#about">Nosotros</a></li>
-                        <li><a href="/karate-shotokan-jka/">Shotokan JKA</a></li>
-                        <li><a href="index.html#grados">Grados</a></li>
-                        <li><a href="/#planes">Planes y horarios</a></li>
-                        <li><a href="/articulos/">Artículos</a></li>
-                        <li><a href="/noticias">Noticias</a></li>
-                        <li><a href="index.html#contact">Contacto</a></li>
-                    </ul>
-                </div>
-
-                <!-- Column 3: Contact & Location -->
-                <div class="footer-col">
-                    <h4 class="footer-col-title">UBICACIÓN & CONTACTO</h4>
-                    <ul class="footer-contact-list">
-                        <li>
-                            <a href="https://wa.me/56942825617?text=Hola%2C%20encontr%C3%A9%20el%20contacto%20al%20final%20de%20la%20p%C3%A1gina%20de%20Dojo%20Samurai%20JKA%20y%20quisiera%20informaci%C3%B3n%20sobre%20las%20clases." target="_blank" rel="noopener noreferrer" data-track-event="click_whatsapp" data-track-intent="consulta_general" data-track-placement="footer">
-                                <span class="footer-list-icon">💬</span> WhatsApp (+56 9 4282 5617)
-                            </a>
-                        </li>
-                        <li>
-                            <a href="mailto:samurai.jka.valemana@gmail.com">
-                                <span class="footer-list-icon">✉️</span> samurai.jka.valemana@gmail.com
-                            </a>
-                        </li>
-                        <li>
-                            <div class="footer-location-item">
-                                <span class="footer-list-icon">📍</span>
-                                <span>Balmaceda 188, casa 2, Universo Vipalu, Villa Alemana</span>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Footer Bottom Bar -->
-            <div class="footer-bottom-bar">
-                <p class="copyright-text">&copy; 2026 Dojo Samurai Villa Alemana. Todos los derechos reservados.</p>
-                <p><a href="/politica-de-privacidad">Política de privacidad</a> · <button type="button" class="footer-consent-link" data-open-consent>Preferencias de analítica</button></p>
-            </div>
-        </div>
-    </footer>
+    <!-- SITE_FOOTER -->
 
     <!-- Lightbox Modal -->
     <div id="lightbox" class="lightbox">

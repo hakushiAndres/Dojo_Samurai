@@ -10,15 +10,18 @@ const { readGallery, renderGallery, compileGallery } = require('../scripts/galle
 const root = path.resolve(__dirname, '..');
 const photos = readGallery(root);
 
-test('build renders real dimensions, responsive sources and one priority image without fetching data', () => {
+test('build renders responsive lazy gallery images and reserves priority for the Home hero', () => {
     const html = renderGallery(photos);
     assert.equal((html.match(/data-gallery-index=/g) || []).length, photos.length);
-    assert.equal((html.match(/fetchpriority="high"/g) || []).length, 1);
-    assert.equal((html.match(/loading="lazy"/g) || []).length, photos.length - 1);
+    assert.doesNotMatch(html, /fetchpriority="high"/);
+    assert.equal((html.match(/loading="lazy"/g) || []).length, photos.length);
     assert.equal((html.match(/srcset=/g) || []).length, photos.length);
     assert.equal((html.match(/class="gallery-chapter /g) || []).length, 3);
     assert.equal(photos.filter(photo => photo.layout === 'portrait').length, 4);
     const homepage = compileGallery(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), photos);
+    const hero = homepage.match(/<figure class="home-media home-hero__photo">\s*(<img[^>]+>)/)?.[1];
+    assert.match(hero, /fetchpriority="high"/);
+    assert.doesNotMatch(hero, /loading="lazy"/);
     const data = homepage.match(/<script type="application\/json" id="gallery-data">([\s\S]*?)<\/script>/)[1];
     assert.deepEqual(JSON.parse(data), photos);
     assert.ok(!homepage.includes('Cargando fotografías'));

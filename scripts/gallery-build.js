@@ -77,7 +77,7 @@ function renderGallery(photos) {
             const srcset = [...photo.sources, photo].sort((a, b) => a.width - b.width).map(source => `${source.image} ${source.width}w`).join(', ');
             return `<figure class="gallery-photo gallery-photo--${photo.layout}" style="--photo-ratio: ${photo.width} / ${photo.height}">
                 <button type="button" class="gallery-photo-button" data-gallery-index="${index}" aria-label="${escapeHtml(`Ampliar fotografía ${index + 1} de ${photos.length}: ${photo.alt}`)}">
-                    <img src="${escapeHtml(photo.image)}" srcset="${escapeHtml(srcset)}" sizes="${escapeHtml(imageSizes(photo))}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="${index === 0 ? 'eager' : 'lazy'}"${index === 0 ? ' fetchpriority="high"' : ''} decoding="async">
+                    <img src="${escapeHtml(photo.image)}" srcset="${escapeHtml(srcset)}" sizes="${escapeHtml(imageSizes(photo))}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async">
                 </button>
             </figure>`;
         }).join('\n');

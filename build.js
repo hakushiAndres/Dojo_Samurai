@@ -27,14 +27,27 @@ function publicArticle(article) {
     if (article.slug !== hospitalSlug || article.publicationMode !== 'text-only') return article;
     return { ...article, content: article.content.replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/g, ''),
         image: 'assets/ui/animacion/jka_logo.png', imageSmall: 'assets/ui/animacion/jka_logo.png',
-        imageAlt: 'Emblema institucional de la Japan Karate Association (JKA)', imageWidth: 84, imageHeight: 84 };
+        imageAlt: 'Emblema institucional de la Japan Karate Association (JKA)', imageWidth: 84, imageHeight: 84, imageWidths: undefined };
 }
 const publicNews = allNews.filter(article => article.status !== 'draft').map(publicArticle);
 const buildNews = previewNews ? allNews.map(article => article.status === 'draft' ? article : publicArticle(article)) : publicNews;
+
+function withPublicHomePhotos(html) {
+    const showHospitalPhotos = hospitalPhotosAuthorized && hospitalNews?.publicationMode === 'photos'
+        && publicNews.some(article => article.slug === hospitalSlug);
+    return html.replace(/<!-- HOSPITAL_PHOTOS_BEGIN -->([\s\S]*?)<!-- HOSPITAL_PHOTOS_END -->/g,
+        (_, markup) => showHospitalPhotos ? markup : '');
+}
+
 const siteUrl = 'https://www.samuraijkavalemana.cl';
 const newsListing = require('./assets/js/news-listing');
 const { createHash } = require('crypto');
 const { readGallery, compileGallery } = require('./scripts/gallery-build');
+const contentHash = file => createHash('sha256').update(fs.readFileSync(path.join(rootDir, file))).digest('hex').slice(0, 12);
+const homeSource = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+const siteNav = readSitePart('NAV');
+const siteFooter = readSitePart('FOOTER');
+const siteNoscript = readSitePart('NOSCRIPT');
 // Fail before replacing dist if selected gallery files or metadata are invalid.
 const galleryPhotos = readGallery(rootDir);
 // Validate public editorial input before replacing the previous distribution.
@@ -78,6 +91,9 @@ staticItems.forEach(item => {
         const stat = fs.statSync(src);
         if (stat.isDirectory()) {
             copyDirSync(src, dest);
+        } else if (item.endsWith('.html')) {
+            const html = item === 'index.html' ? withPublicHomePhotos(homeSource) : withInteriorLayout(fs.readFileSync(src, 'utf8'));
+            fs.writeFileSync(dest, withEarlyConsent(html));
         } else {
             fs.copyFileSync(src, dest);
         }
@@ -95,6 +111,39 @@ fs.writeFileSync(galleryHomepagePath, compileGallery(fs.readFileSync(galleryHome
 console.log(`✓ Compiled ${galleryPhotos.length} editorial gallery photographs -> dist/index.html`);
 compileApprovedTestimonials();
 compileEditorialArticles();
+
+// The approved Home is the source of the shared navigation, footer and controls.
+function readSitePart(name) {
+    const parts = homeSource.split(`<!-- SITE_${name}_BEGIN -->`);
+    const end = `<!-- SITE_${name}_END -->`;
+    if (parts.length !== 2 || parts[1].split(end).length !== 2) {
+        throw new Error(`Marcadores inválidos para el componente compartido ${name}.`);
+    }
+    return parts[1].split(end)[0].trim();
+}
+
+function withInteriorLayout(html, mainId = 'main-content') {
+    const homeLinks = part => part.replace(/href="#/g, 'href="/#');
+    return html.replace('<!-- SITE_NAV -->', () => `<a class="home-skip" href="#${mainId}">Saltar al contenido</a>\n    ${homeLinks(siteNav)}`)
+        .replace('<!-- SITE_FOOTER -->', () => homeLinks(siteFooter))
+        .replace('</head>', () => `    <link rel="stylesheet" href="/assets/css/home-editorial.css">
+    <link rel="stylesheet" href="/assets/css/interior-editorial.css">
+    ${siteNoscript}
+</head>`)
+        .replace('</body>', `    <script defer src="/script.js?v=${contentHash('script.js')}"></script>\n</body>`);
+}
+
+function withEarlyConsent(html) {
+    const consent = '/analytics-consent.js?v=1.3';
+    const heading = html.indexOf('<h1');
+    const header = html.indexOf('</header>', heading);
+    const source = `<script defer src="${consent}"></script>`;
+    if (heading < 0 || header < 0 || !html.includes(source)) return html;
+    const end = header + '</header>'.length;
+    const preload = `<link rel="preload" href="${consent}" as="script">`;
+    return html.slice(0, end).replace(source, preload)
+        + `\n    <script src="${consent}"></script>` + html.slice(end);
+}
 
 function copyDirSync(src, dest) {
     fs.mkdirSync(dest, { recursive: true });
@@ -328,52 +377,18 @@ function editorialHead({ title, description, url, schema, article }) {
     <link rel="icon" href="/favicon.ico">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap">
-    <link rel="stylesheet" href="/styles.css?v=95.1">
-    <script defer src="/analytics-consent.js?v=1.0"></script>
-    <script defer src="/script.js?v=95.0"></script>
-    <script type="application/ld+json">${editorialJson(schema)}</script>
-    <noscript><style>@media(max-width:768px){.main-nav{position:relative}.main-nav .nav-container{flex-wrap:wrap}.main-nav .nav-links{position:static;transform:none;opacity:1;visibility:visible;pointer-events:auto;height:auto;flex-direction:row;flex-wrap:wrap;gap:.5rem 1rem;padding:1rem}.main-nav .menu-toggle{display:none}.articles-main{padding-top:2rem}}</style></noscript>`;
+    <link rel="stylesheet" href="/assets/fonts/outfit.css">
+    <link rel="stylesheet" href="/styles.css?v=95.2">
+    <script defer src="/analytics-consent.js?v=1.3"></script>
+    <script type="application/ld+json">${editorialJson(schema)}</script>`;
 }
 
-function editorialNavigation() {
-    return `    <a class="articles-skip" href="#contenido">Saltar al contenido</a>
-    <nav id="navbar" class="main-nav" aria-label="Navegación principal">
-        <div class="nav-container">
-            <a href="/" class="logo"><span class="logo-icon"><img src="/assets/ui/animacion/jka_logo.png" alt="Logo JKA" width="35" height="35"></span> Dojo Samurai JKA Villa Alemana</a>
-            <ul class="nav-links" id="nav-links">
-                <li><a href="/#about">Nosotros</a></li>
-                <li><a href="/karate-shotokan-jka/">Shotokan JKA</a></li>
-                <li><a href="/#planes">Planes y horarios</a></li>
-                <li><a href="/articulos/" class="active-nav">Artículos</a></li>
-                <li><a href="/noticias">Noticias</a></li>
-                <li><a href="/#contact">Contacto</a></li>
-            </ul>
-            <button type="button" class="menu-toggle" id="mobile-menu" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="nav-links"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
-        </div>
-    </nav>`;
-}
-
-function editorialFooter() {
-    return `    <footer id="footer" class="site-footer">
-        <div class="container footer-container">
-            <div class="footer-grid">
-                <div class="footer-col"><h2 class="footer-brand-title">DOJO SAMURAI VILLA ALEMANA</h2><p class="footer-brand-desc">Karate-Do Shotokan JKA. Técnica, disciplina y principios del Budō.</p></div>
-                <div class="footer-col"><h2 class="footer-col-title">NAVEGACIÓN</h2><ul class="footer-links-list"><li><a href="/karate-shotokan-jka/">Shotokan JKA</a></li><li><a href="/articulos/">Artículos</a></li><li><a href="/noticias">Noticias</a></li><li><a href="/#planes">Planes y horarios</a></li><li><a href="/#contact">Contacto</a></li></ul></div>
-                <div class="footer-col"><h2 class="footer-col-title">UBICACIÓN</h2><p class="footer-brand-desc">Balmaceda 188, Casa 2<br>Villa Alemana</p><a href="/#location">Cómo llegar</a></div>
-            </div>
-            <div class="footer-bottom-bar"><p class="copyright-text">&copy; ${new Date().getFullYear()} Dojo Samurai Villa Alemana.</p><p><a href="/politica-de-privacidad">Política de privacidad</a> · <button type="button" class="footer-consent-link" data-open-consent>Preferencias de analítica</button></p></div>
-        </div>
-    </footer>`;
-}
-
-function editorialCard(article, home = false) {
+function editorialCard(article, { home = false, lead = false } = {}) {
     const url = `/articulos/${article.slug}/`;
     const heading = home ? 'h3' : 'h2';
-    return `                <article class="articles-card${article.image ? '' : ' articles-card-text'}">
-                    ${article.image ? `<div class="articles-card-image"><img src="${escapeHtml(article.image)}" alt="${escapeHtml(article.imageAlt)}" loading="lazy" decoding="async" width="${article.imageWidth}" height="${article.imageHeight}"></div>` : ''}
+    const loading = lead ? 'fetchpriority="high"' : 'loading="lazy"';
+    return `                <article class="articles-card${article.image ? '' : ' articles-card-text'}${!home && article.featured ? ' editorial-library__featured' : ''}">
+                    ${article.image ? `<div class="articles-card-image"><img src="${escapeHtml(article.image)}" alt="${escapeHtml(article.imageAlt)}" ${loading} decoding="async" width="${article.imageWidth}" height="${article.imageHeight}"></div>` : ''}
                     <div class="articles-card-body">
                         <p class="articles-eyebrow">${escapeHtml(article.label)}</p>
                         <${heading}><a href="${url}">${escapeHtml(article.title)}</a></${heading}>
@@ -385,8 +400,6 @@ function editorialCard(article, home = false) {
 
 function compileEditorialArticles() {
     const hubUrl = siteUrl + '/articulos/';
-    const navigation = editorialNavigation();
-    const footer = editorialFooter();
     const outputDir = path.join(distDir, 'articulos');
     fs.mkdirSync(outputDir, { recursive: true });
     const hubSchema = {
@@ -395,9 +408,9 @@ function compileEditorialArticles() {
     };
     const indexHtml = renderEditorialTemplate('articulos-index.html', {
         head: editorialHead({ title: 'Artículos de Karate Shotokan JKA | Dojo Samurai JKA Villa Alemana', description: 'Artículos sobre Karate Shotokan JKA, entrenamiento, Budō y orientación para quienes desean comenzar a practicar Karate en Villa Alemana.', url: hubUrl, schema: hubSchema }),
-        navigation, footer, cards: editorialArticles.map(article => editorialCard(article)).join('\n') || '<p>Próximamente compartiremos nuevos artículos.</p>'
+        cards: editorialArticles.map((article, index) => editorialCard(article, { lead: index === 0 })).join('\n') || '<p>Próximamente compartiremos nuevos artículos.</p>'
     });
-    fs.writeFileSync(path.join(outputDir, 'index.html'), indexHtml, 'utf-8');
+    fs.writeFileSync(path.join(outputDir, 'index.html'), withEarlyConsent(withInteriorLayout(indexHtml, 'contenido')), 'utf-8');
     for (const article of editorialArticles) {
         const url = `${hubUrl}${article.slug}/`;
         const whatsappTopics = {
@@ -411,24 +424,24 @@ function compileEditorialArticles() {
             { '@type': 'BreadcrumbList', itemListElement: [ { '@type': 'ListItem', position: 1, name: 'Inicio', item: siteUrl + '/' }, { '@type': 'ListItem', position: 2, name: 'Artículos', item: hubUrl }, { '@type': 'ListItem', position: 3, name: article.title, item: url } ] }
         ] };
         const html = renderEditorialTemplate('articulo.html', {
-            head: editorialHead({ title: article.seoTitle, description: article.description, url, schema, article }), navigation, footer,
+            head: editorialHead({ title: article.seoTitle, description: article.description, url, schema, article }),
             title: escapeHtml(article.title), label: escapeHtml(article.label), author: escapeHtml(article.author), datePublished: article.datePublished,
             dateFormatted: new Intl.DateTimeFormat('es-CL', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(article.datePublished)),
-            image: article.image ? `<img class="articles-cover" src="${escapeHtml(article.image)}" alt="${escapeHtml(article.imageAlt)}" width="${article.imageWidth}" height="${article.imageHeight}" decoding="async">` : '',
+            image: article.image ? `<figure class="editorial-cover home-media"><img src="${escapeHtml(article.image)}" alt="${escapeHtml(article.imageAlt)}" width="${article.imageWidth}" height="${article.imageHeight}" decoding="async"></figure>` : '',
             content: article.contentHtml,
             slug: escapeHtml(article.slug),
             whatsappHref: escapeHtml(`https://wa.me/56942825617?text=${encodeURIComponent(whatsappMessage)}`)
         });
         const articleDir = path.join(outputDir, article.slug);
         fs.mkdirSync(articleDir, { recursive: true });
-        fs.writeFileSync(path.join(articleDir, 'index.html'), html, 'utf-8');
+        fs.writeFileSync(path.join(articleDir, 'index.html'), withEarlyConsent(withInteriorLayout(html, 'contenido')), 'utf-8');
     }
     const homepagePath = path.join(distDir, 'index.html');
     const homepage = fs.readFileSync(homepagePath, 'utf-8');
     const marker = /<!-- ARTICULOS_INICIO -->[\s\S]*?<!-- ARTICULOS_FIN -->/g;
     if ((homepage.match(marker) || []).length !== 1) throw new Error('[Artículos] Se requiere un único par de marcadores en Home.');
     const featured = editorialArticles.find(article => article.featured) || editorialArticles[0];
-    fs.writeFileSync(homepagePath, homepage.replace(marker, () => `<!-- ARTICULOS_INICIO -->\n${featured ? editorialCard(featured, true) : ''}\n            <!-- ARTICULOS_FIN -->`), 'utf-8');
+    fs.writeFileSync(homepagePath, homepage.replace(marker, () => `<!-- ARTICULOS_INICIO -->\n${featured ? editorialCard(featured, { home: true }) : ''}\n            <!-- ARTICULOS_FIN -->`), 'utf-8');
     console.log(`✓ Generated editorial index + ${editorialArticles.length} article(s); compiled featured Home card`);
 }
 
@@ -452,7 +465,7 @@ if (fs.existsSync(noticiasJsonPath)) {
 
             const articleHtml = generateArticleHtml(article);
             const articleFilePath = path.join(articleDir, 'index.html');
-            fs.writeFileSync(articleFilePath, articleHtml, 'utf-8');
+            fs.writeFileSync(articleFilePath, withEarlyConsent(withInteriorLayout(articleHtml)), 'utf-8');
             
             compiledArticles.push(article);
             console.log(`✓ Generated article page -> dist/noticias/${slug}/index.html`);
@@ -473,12 +486,12 @@ if ((listing.match(listingMarker) || []).length !== 1
     || ['<!-- NOTICIAS_DATOS -->', '<!-- NOTICIAS_SCRIPTS -->'].some(marker => listing.split(marker).length !== 2)) {
     throw new Error('[Noticias] Se requieren marcadores únicos de tarjetas, datos y scripts.');
 }
-listing = listing.replace(listingMarker, () => `<!-- NOTICIAS_INICIO -->\n${newsListing.renderCards(listingArticles)}\n                <!-- NOTICIAS_FIN -->`)
+const initialNewsCards = listingArticles.length ? newsListing.renderCards(listingArticles) : newsListing.renderEmptyState(false);
+listing = listing.replace(listingMarker, () => `<!-- NOTICIAS_INICIO -->\n${initialNewsCards}\n                <!-- NOTICIAS_FIN -->`)
     .replace('<!-- NOTICIAS_DATOS -->', () => `<script type="application/json" id="news-listing-data">${editorialJson(listingArticles)}</script>`);
 // Content hashes keep a refreshed document from reusing an older JS renderer.
-const contentHash = file => createHash('sha256').update(fs.readFileSync(path.join(rootDir, file))).digest('hex').slice(0, 12);
 listing = listing.replace('<!-- NOTICIAS_SCRIPTS -->',
-    `<script defer src="/assets/js/news-listing.js?v=${contentHash('assets/js/news-listing.js')}"></script>\n    <script defer src="/script.js?v=${contentHash('script.js')}"></script>`);
+    `<script defer src="/assets/js/news-listing.js?v=${contentHash('assets/js/news-listing.js')}"></script>`);
 if (previewNews) listing = listing.replace('index, follow, max-image-preview:large', 'noindex, nofollow');
 fs.writeFileSync(listingPath, listing);
 
@@ -561,7 +574,7 @@ try {
     }
     const pillarHtml = generateShotokanPillarHtml();
     const pillarFilePath = path.join(pillarDistDir, 'index.html');
-    fs.writeFileSync(pillarFilePath, pillarHtml, 'utf-8');
+    fs.writeFileSync(pillarFilePath, withEarlyConsent(withInteriorLayout(pillarHtml)), 'utf-8');
     console.log(`✓ Generated pillar page -> dist/karate-shotokan-jka/index.html`);
 } catch (err) {
     console.error('Error generating static pillar page:', err);
@@ -585,17 +598,18 @@ function generateArticleHtml(article) {
     let resolvedContent = (article.content || '')
         .replace(/src=["']assets\//g, 'src="../../assets/')
         .replace(/src=["']\/assets\//g, 'src="../../assets/');
+    const articleImageSize = '(max-width: 980px) calc(100vw - 2 * clamp(20px, 3vw, 32px)), 912px';
 
     // Contextual internal link (max 1 per article) to pillar page /karate-shotokan-jka/
     if (slug === 'xv-seminario-tecnico-jka-vina-del-mar-2026-shihan-mitsuo-inoue') {
         resolvedContent = resolvedContent.replace(
             'Japan Karate Association',
-            '<a href="/karate-shotokan-jka/" style="color: #b91c1c; font-weight: 600; text-decoration: underline;">Japan Karate Association</a>'
+            '<a href="/karate-shotokan-jka/">Japan Karate Association</a>'
         );
     } else if (slug === '50-aniversario-dojo-samurai-jka-vina-del-mar') {
         resolvedContent = resolvedContent.replace(
             'Karate Do Shotokan JKA',
-            '<a href="/karate-shotokan-jka/" style="color: #b91c1c; font-weight: 600; text-decoration: underline;">Karate Do Shotokan JKA</a>'
+            '<a href="/karate-shotokan-jka/">Karate Do Shotokan JKA</a>'
         );
     }
 
@@ -603,7 +617,7 @@ function generateArticleHtml(article) {
     resolvedContent = resolvedContent
         .replace(
             /src=["']\.\.\/\.\.\/assets\/noticias\/Seminario\/INOUE_2026\.jpg["']/g,
-            'src="../../assets/noticias/Seminario/INOUE_2026.jpg" width="2160" height="2700" loading="lazy" decoding="async"'
+            `src="../../assets/noticias/Seminario/INOUE_2026.jpg" ${newsListing.responsiveImageAttributes(article, articleImageSize)} loading="lazy" decoding="async"`
         )
         .replace(
             /src=["']\.\.\/\.\.\/assets\/noticias\/Aniversario\/IMG-20260810-WA0001\.webp["']/g,
@@ -629,6 +643,40 @@ function generateArticleHtml(article) {
             /src=["']\.\.\/\.\.\/assets\/noticias\/Aniversario\/IMG-20260810-WA0008\.webp["']/g,
             'src="../../assets/noticias/Aniversario/IMG-20260810-WA0008.webp" width="1204" height="1600" loading="lazy" decoding="async"'
         );
+
+    const coverSource = `src="../../${article.image}"`;
+    const imageCaption = image => image?.match(/\balt="([^"]*)"/)?.[1];
+    const sourceCover = [...resolvedContent.matchAll(/<img\b[^>]+>/g)].find(([image]) => image.includes(coverSource));
+    const coverDescription = article.imageAlt || imageCaption(sourceCover?.[0]);
+    const alt = escapeHtml(coverDescription || article.title);
+    const coverCaption = slug === hospitalSlug ? 'Participantes e instructor al cierre del taller en el Hospital de Quilpué.' : coverDescription;
+    const coverAttributes = newsListing.responsiveImageAttributes(article, articleImageSize);
+    const cover = article.publicationMode === 'text-only' ? '' : `
+            <figure class="editorial-cover">
+                <div class="home-media"><img src="/${escapeHtml(article.image)}" ${coverAttributes} decoding="async" alt="${alt}"></div>
+                ${coverCaption ? `<figcaption>${escapeHtml(coverCaption)}</figcaption>` : ''}
+            </figure>`;
+
+    if (slug === hospitalSlug) {
+        // These portrait variants are 450 × 800 despite their legacy suffix.
+        const portraitSize = '(max-width: 760px) calc(100vw - 2.5rem), 696px';
+        resolvedContent = resolvedContent.replace(/(<img src="\.\.\/\.\.\/assets\/noticias\/Hospital-Quilpue\/([^"/]+)\.webp")/g,
+            '$1 srcset="/assets/noticias/Hospital-Quilpue/$2-800w.webp 450w, /assets/noticias/Hospital-Quilpue/$2-display-560w.webp 560w, /assets/noticias/Hospital-Quilpue/$2-display-720w.webp 720w" sizes="' + portraitSize + '"');
+    } else {
+        // The image now leads the page, so keep only the other gallery photographs in the body.
+        resolvedContent = resolvedContent.replace(/<div class="news-gallery-grid"[^>]*>((?:\s*<img\b[^>]+>)+\s*)<\/div>/g, (_, photos) => {
+            const figures = [...photos.matchAll(/<img\b[^>]+>/g)]
+                .filter(([image]) => !image.includes(coverSource))
+                .map(([image]) => {
+                    const caption = imageCaption(image);
+                    return `<figure>${image}${caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : ''}</figure>`;
+                });
+            return figures.length ? `<div class="news-gallery-grid">${figures.join('')}</div>` : '';
+        });
+    }
+
+    const relatedNews = newsListing.selectArticles(publicNews).filter(item => (item.slug || item.id) !== slug).slice(0, 2);
+    const relatedLinks = relatedNews.map(item => `<li><a href="/noticias/${escapeHtml(item.slug || item.id)}/"><span class="home-label">${escapeHtml(item.category)}</span><strong>${escapeHtml(item.title)}</strong></a></li>`).join('\n');
 
     const ldJson = {
         "@context": "https://schema.org",
@@ -691,195 +739,84 @@ function generateArticleHtml(article) {
     <link rel="manifest" href="../../site.webmanifest">
 
     <!-- Stylesheets & Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap"></noscript>
-    <link rel="stylesheet" href="../../styles.css?v=95.1">
+    <link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/fonts/outfit.css">
+    <link rel="stylesheet" href="../../styles.css?v=95.2">
 
     <!-- Optional analytics are loaded only after the visitor grants consent. -->
-    <script defer src="/analytics-consent.js?v=1.0"></script>
+    <script defer src="/analytics-consent.js?v=1.3"></script>
 
     <!-- Schema.org NewsArticle JSON-LD -->
     <script type="application/ld+json">
 ${JSON.stringify(ldJson, null, 4)}
     </script>
-    <noscript><style>@media(max-width:768px){.main-nav{position:relative}.main-nav .nav-container{flex-wrap:wrap}.main-nav .nav-links{position:static;transform:none;opacity:1;visibility:visible;pointer-events:auto;height:auto;flex-direction:row;flex-wrap:wrap;gap:.5rem 1rem;padding:1rem}.main-nav .menu-toggle{display:none}}</style></noscript>
 </head>
-<body>
-    <!-- Main Navigation Header -->
-    <nav id="navbar" class="main-nav">
-        <div class="nav-container">
-            <a href="../../index.html#hero" class="logo">
-                <span class="logo-icon"><img src="../../assets/ui/animacion/jka_logo.png" alt="Logo JKA" width="35" height="35" decoding="async"></span> Dojo Samurai JKA Villa Alemana
-            </a>
-            <ul class="nav-links" id="nav-links">
-                <li><a href="../../index.html#about">Nosotros</a></li>
-                <li><a href="/karate-shotokan-jka/">Shotokan JKA</a></li>
-                <li><a href="../../index.html#grados">Grados</a></li>
-                <li><a href="/#planes">Planes y horarios</a></li>
-                <li><a href="/articulos/">Artículos</a></li>
-                <li><a href="/noticias">Noticias</a></li>
-                <li><a href="../../index.html#contact">Contacto</a></li>
-            </ul>
-            <div class="menu-toggle" id="mobile-menu" role="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="nav-links" tabindex="0">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Main Article Page Content -->
-    <main style="padding-top: 100px; padding-bottom: 4rem; min-height: 80vh; background: #f8fafc;">
-        <div class="container" style="max-width: 860px; margin: 0 auto; padding: 0 1.5rem;">
-            <!-- Navigation Back Breadcrumb -->
-            <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem; align-items: center; font-size: 0.95rem; flex-wrap: wrap;">
-                <a href="/noticias" style="color: #b91c1c; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
-                    ← Volver a Noticias
-                </a>
-                <span style="color: #94a3b8;">|</span>
-                <a href="../../index.html" style="color: #64748b; text-decoration: none;">Inicio</a>
-            </div>
-
-            <article class="single-article-card" style="background: #ffffff; border-radius: 20px; padding: 2.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;">
-                <header class="single-article-header" style="margin-bottom: 2rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 1.5rem;">
-                    <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
-                        <span class="badge badge-solid" style="background: #b91c1c; color: #ffffff; padding: 0.35rem 0.85rem; border-radius: 20px; font-weight: 700; font-size: 0.85rem;">
-                            ${article.category}
-                        </span>
-                        <span style="color: #64748b; font-size: 0.9rem;">📅 ${article.dateFormatted}</span>
-                        <span style="color: #64748b; font-size: 0.9rem;">⏱️ ${article.readTime}</span>
-                    </div>
-                    <h1 style="font-size: 2rem; font-weight: 800; color: #0f172a; line-height: 1.3; margin-bottom: 1rem;">
-                        ${article.title}
-                    </h1>
-                    <p style="color: #64748b; font-size: 0.95rem; font-weight: 600;">
-                        Publicado por: <span style="color: #0f172a;">${authorName}</span>
-                    </p>
-                </header>
-
-                <div class="single-article-body" style="color: #334155; font-size: 1.05rem; line-height: 1.8;">
-                    ${resolvedContent}
+<body class="home-editorial editorial-page editorial-reading editorial-news-detail">
+    <!-- SITE_NAV -->
+    <main id="main-content" tabindex="-1">
+        <article>
+            <header class="single-article-header editorial-masthead">
+                <div class="home-shell editorial-masthead__inner">
+                    <nav class="editorial-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true">/</span><a href="/noticias">Noticias</a></nav>
+                    <p class="home-label">${escapeHtml(article.category)}</p>
+                    <h1>${escapeHtml(article.title)}</h1>
+                    <p class="editorial-meta"><time datetime="${escapeHtml(article.date || article.datePublished)}">${escapeHtml(article.dateFormatted)}</time> · ${escapeHtml(article.readTime)}</p>
+                    <p class="editorial-meta">Publicado por: ${escapeHtml(authorName)}</p>
                 </div>
+            </header>
+            <div class="editorial-surface editorial-reading__surface">
+${cover}
+                <div class="editorial-prose">
+                    <div class="single-article-body">
+${resolvedContent}
+                    </div>
+                    <section class="news-share" aria-labelledby="news-share-title" hidden>
+                        <div class="news-share__intro">
+                            <h2 id="news-share-title">¿Te pareció interesante esta noticia?</h2>
+                            <p>Compártela con otras personas interesadas en el Karate-Do.</p>
+                        </div>
+                        <button type="button" class="news-share__trigger" aria-expanded="false" aria-controls="news-share-options">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>
+                            Compartir noticia
+                        </button>
+                        <div id="news-share-options" class="news-share__menu" role="group" aria-label="Opciones para compartir noticia" hidden>
+                            <a class="news-share__option" data-share-method="whatsapp" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a>
+                            <a class="news-share__option" data-share-method="facebook" target="_blank" rel="noopener noreferrer">Compartir en Facebook</a>
+                            <button type="button" class="news-share__option" data-share-method="copy">Copiar enlace</button>
+                        </div>
+                        <p class="news-share__status" role="status" aria-live="polite" aria-atomic="true"></p>
+                    </section>
 
-                <section class="news-share" aria-labelledby="news-share-title" hidden>
-                    <div class="news-share__intro">
-                        <h2 id="news-share-title">¿Te pareció interesante esta noticia?</h2>
-                        <p>Compártela con otras personas interesadas en el Karate-Do.</p>
-                    </div>
-                    <button type="button" class="news-share__trigger" aria-expanded="false" aria-controls="news-share-options">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>
-                        Compartir noticia
-                    </button>
-                    <div id="news-share-options" class="news-share__menu" role="group" aria-label="Opciones para compartir noticia" hidden>
-                        <a class="news-share__option" data-share-method="whatsapp" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a>
-                        <a class="news-share__option" data-share-method="facebook" target="_blank" rel="noopener noreferrer">Compartir en Facebook</a>
-                        <button type="button" class="news-share__option" data-share-method="copy">Copiar enlace</button>
-                    </div>
-                    <p class="news-share__status" role="status" aria-live="polite" aria-atomic="true"></p>
-                </section>
-
-                <!-- Call to Action Footer -->
-                <div style="margin-top: 3rem; padding: 1.75rem; background: rgba(185, 28, 28, 0.04); border-left: 4px solid #b91c1c; border-radius: 14px; display: flex; flex-direction: column; gap: 1rem;">
-                    <h3 style="margin: 0; color: #b91c1c; font-size: 1.25rem; font-weight: 800;">
-                        🥋 ¡Entrena Karate Shotokan JKA en Villa Alemana!
-                    </h3>
-                    <p style="margin: 0; color: #334155; font-size: 1rem; line-height: 1.6;">
-                        Únete a nuestras clases presenciales para adultos desde los 18 años en Balmaceda 188, Casa 2 (Gimnasio VIPALU). ¡Primera clase de prueba totalmente gratuita!
-                    </p>
-                    <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
-                        <a href="${escapeHtml(`https://wa.me/56942825617?text=${encodeURIComponent(whatsappMessage)}`)}" data-track-event="click_whatsapp" data-track-intent="consulta_noticia" data-track-placement="noticia" data-track-content-type="noticia" data-track-content-slug="${escapeHtml(slug)}"
-                           target="_blank" rel="noopener noreferrer" 
-                           style="background: #25d366; color: #ffffff; padding: 0.75rem 1.4rem; border-radius: 10px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 15px rgba(37,211,102,0.3);">
-                            💬 Consultar por WhatsApp
-                        </a>
-                        <a href="../../index.html#contact" 
-                           style="background: #0f172a; color: #ffffff; padding: 0.75rem 1.4rem; border-radius: 10px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
-                            ✉️ Ver Horarios y Ubicación
-                        </a>
-                    </div>
+                    <aside class="editorial-callout" aria-labelledby="news-visit-title">
+                        <h2 id="news-visit-title">¡Entrena Karate Shotokan JKA en Villa Alemana!</h2>
+                        <p>Únete a nuestras clases presenciales para adultos desde los 18 años en Balmaceda 188, Casa 2 (Gimnasio VIPALU). ¡Primera clase de prueba totalmente gratuita!</p>
+                        <div class="home-actions">
+                            <a class="home-button home-button--red" href="${escapeHtml(`https://wa.me/56942825617?text=${encodeURIComponent(whatsappMessage)}`)}" data-track-event="click_whatsapp" data-track-intent="consulta_noticia" data-track-placement="noticia" data-track-content-type="noticia" data-track-content-slug="${escapeHtml(slug)}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+                            <a class="home-button home-button--outline" href="/#contact">Ver Horarios y Ubicación</a>
+                        </div>
+                    </aside>
                 </div>
-            </article>
-        </div>
+            </div>
+        </article>
+        <section class="home-band editorial-related" aria-labelledby="related-news-title">
+            <div class="home-shell">
+                <div class="editorial-related__heading">
+                    <h2 id="related-news-title">Más noticias del dojo</h2>
+                    <a class="home-text-link" href="/noticias">Ver todas las noticias <span aria-hidden="true">→</span></a>
+                </div>
+                ${relatedLinks ? `<ul>${relatedLinks}</ul>` : ""}
+            </div>
+        </section>
     </main>
-
-    <!-- Institutional Site Footer -->
-    <footer id="footer" class="site-footer">
-        <div class="container footer-container">
-            <div class="footer-grid">
-                <div class="footer-col footer-brand-col">
-                    <h3 class="footer-brand-title">DOJO SAMURAI VILLA ALEMANA</h3>
-                    <p class="footer-brand-desc">
-                        Promoviendo el Karate-Do tradicional de la Japan Karate Association (JKA) en Villa Alemana. Formación integral, salud y disciplina marcial.
-                    </p>
-                </div>
-                <div class="footer-col">
-                    <h4 class="footer-col-title">NAVEGACIÓN</h4>
-                    <ul class="footer-links-list">
-                        <li><a href="../../index.html#about">Nosotros</a></li>
-                        <li><a href="/karate-shotokan-jka/">Shotokan JKA</a></li>
-                        <li><a href="../../index.html#grados">Grados</a></li>
-                        <li><a href="/#planes">Planes y horarios</a></li>
-                        <li><a href="/articulos/">Artículos</a></li>
-                        <li><a href="/noticias">Noticias</a></li>
-                        <li><a href="../../index.html#contact">Contacto</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h4 class="footer-col-title">UBICACIÓN & CONTACTO</h4>
-                    <ul class="footer-contact-list">
-                        <li>
-                            <a href="https://wa.me/56942825617?text=Hola%2C%20encontr%C3%A9%20el%20contacto%20al%20final%20de%20la%20p%C3%A1gina%20de%20Dojo%20Samurai%20JKA%20y%20quisiera%20informaci%C3%B3n%20sobre%20las%20clases." target="_blank" rel="noopener noreferrer" data-track-event="click_whatsapp" data-track-intent="consulta_general" data-track-placement="footer">
-                                <span class="footer-list-icon">💬</span> WhatsApp (+56 9 4282 5617)
-                            </a>
-                        </li>
-                        <li>
-                            <a href="mailto:samurai.jka.valemana@gmail.com">
-                                <span class="footer-list-icon">✉️</span> samurai.jka.valemana@gmail.com
-                            </a>
-                        </li>
-                        <li>
-                            <div class="footer-location-item">
-                                <span class="footer-list-icon">📍</span>
-                                <span>Balmaceda 188, casa 2, Universo Vipalu, Villa Alemana</span>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom-bar">
-                <p class="copyright-text">&copy; 2026 Dojo Samurai Villa Alemana. Todos los derechos reservados.</p>
-                <p><a href="/politica-de-privacidad">Política de privacidad</a> · <button type="button" class="footer-consent-link" data-open-consent>Preferencias de analítica</button></p>
-            </div>
-        </div>
-    </footer>
-
-    <script defer src="../../script.js?v=95.0"></script>
+    <!-- SITE_FOOTER -->
+    <script defer src="/assets/js/news-share.js?v=1.0"></script>
 </body>
 </html>`;
-    // Load the shared enhancement only on individual news pages.
-    html = html.replace('</body>', '    <script defer src="/assets/js/news-share.js?v=1.0"></script>\n</body>');
     if (slug === hospitalSlug) {
-        const alt = escapeHtml(article.imageAlt);
-        const originalContent = resolvedContent;
-        // The portrait variants are 450 × 800, despite their legacy -800w suffix.
-        resolvedContent = resolvedContent.replace(/(<img src="\.\.\/\.\.\/assets\/noticias\/Hospital-Quilpue\/([^"/]+)\.webp")/g,
-            '$1 srcset="/assets/noticias/Hospital-Quilpue/$2-800w.webp 450w, /assets/noticias/Hospital-Quilpue/$2.webp 720w" sizes="(max-width: 600px) calc(100vw - 5.5rem), 720px"');
-        const cover = article.publicationMode === 'text-only' ? '' : `<figure><img src="/${article.image}" srcset="/${article.imageSmall} 800w, /${article.image} 1280w" sizes="(max-width: 860px) 100vw, 730px" width="1280" height="720" decoding="async" alt="${alt}"><figcaption>Participantes e instructor al cierre del taller en el Hospital de Quilpué.</figcaption></figure>`;
-        const styles = `<style>
-        .single-article-card { overflow-wrap: anywhere; }
-        .single-article-body figure { margin: 1.5rem 0; }
-        .single-article-body figure img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 12px; }
-        .single-article-body figure img[width="720"] { width: min(100%, 720px); margin-inline: auto; }
-        .single-article-body figcaption { margin-top: .5rem; color: #64748b; font-size: .9rem; line-height: 1.5; }
-        @media(max-width: 600px) { .single-article-card { padding: 1.25rem !important; } }
-        </style>`;
         ldJson.datePublished = article.datePublished || undefined;
         ldJson.dateModified = article.dateModified || article.datePublished || undefined;
         html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(ldJson, null, 4)}</script>`);
-        html = html.replace(originalContent, cover + resolvedContent)
-            .replace('</head>', `${styles}${article.datePublished ? `<meta property="article:published_time" content="${article.datePublished}"><meta property="article:modified_time" content="${ldJson.dateModified}">` : ''}</head>`)
+        html = html.replace('</head>', `${article.datePublished ? `<meta property="article:published_time" content="${article.datePublished}"><meta property="article:modified_time" content="${ldJson.dateModified}">` : ''}</head>`)
             .replace(`<meta property="og:image:alt" content="${article.title}" />`, `<meta property="og:image:alt" content="${alt}" />\n    <meta property="og:image:width" content="${article.imageWidth}"><meta property="og:image:height" content="${article.imageHeight}">`);
         if (article.status === 'draft') html = html.replace('index, follow, max-image-preview:large', 'noindex, nofollow');
     }
@@ -965,85 +902,43 @@ function generateShotokanPillarHtml() {
     <link rel="manifest" href="../site.webmanifest">
 
     <!-- Stylesheets & Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap"></noscript>
-    <link rel="stylesheet" href="../styles.css?v=95.1">
+    <link rel="stylesheet" href="/assets/fonts/outfit.css">
+    <link rel="stylesheet" href="../styles.css?v=95.2">
 
     <!-- Optional analytics are loaded only after the visitor grants consent. -->
-    <script defer src="/analytics-consent.js?v=1.0"></script>
+    <script defer src="/analytics-consent.js?v=1.3"></script>
 
     <!-- Schema.org WebPage & BreadcrumbList JSON-LD -->
     <script type="application/ld+json">
 ${JSON.stringify(graphSchema, null, 4)}
     </script>
-    <noscript><style>@media(max-width:768px){.main-nav{position:relative}.main-nav .nav-container{flex-wrap:wrap}.main-nav .nav-links{position:static;transform:none;opacity:1;visibility:visible;pointer-events:auto;height:auto;flex-direction:row;flex-wrap:wrap;gap:.5rem 1rem;padding:1rem}.main-nav .menu-toggle{display:none}}</style></noscript>
 </head>
-<body>
-    <!-- Main Navigation Header -->
-    <nav id="navbar" class="main-nav">
-        <div class="nav-container">
-            <a href="../index.html#hero" class="logo">
-                <span class="logo-icon"><img src="../assets/ui/animacion/jka_logo.png" alt="Logo JKA" width="35" height="35" decoding="async"></span> Dojo Samurai JKA Villa Alemana
-            </a>
-            <ul class="nav-links" id="nav-links">
-                <li><a href="../index.html#about">Nosotros</a></li>
-                <li><a href="/karate-shotokan-jka/" class="active-nav">Shotokan JKA</a></li>
-                <li><a href="../index.html#grados">Grados</a></li>
-                <li><a href="../index.html#dojokun">Dojo Kun</a></li>
-                <li><a href="/#planes">Planes y horarios</a></li>
-                <li><a href="/articulos/">Artículos</a></li>
-                <li><a href="/noticias">Noticias</a></li>
-                <li><a href="../index.html#gallery">Galería</a></li>
-                <li><a href="../index.html#location">Ubicación</a></li>
-                <li><a href="../index.html#contact">Contacto</a></li>
-            </ul>
-            <div class="menu-toggle" id="mobile-menu" role="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="nav-links" tabindex="0">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Main Article Page Content -->
-    <main style="padding-top: 100px; padding-bottom: 4rem; min-height: 80vh; background: #f8fafc;">
-        <div class="container" style="max-width: 900px; margin: 0 auto; padding: 0 1.5rem;">
-            <!-- Navigation Back Breadcrumb -->
-            <div style="margin-bottom: 1.5rem; display: flex; gap: 0.75rem; align-items: center; font-size: 0.95rem; flex-wrap: wrap;">
-                <a href="../index.html" style="color: #64748b; text-decoration: none; font-weight: 500;">
-                    Inicio
-                </a>
-                <span style="color: #cbd5e1;">›</span>
-                <span style="color: #b91c1c; font-weight: 700;">Karate-Do Shotokan JKA</span>
-            </div>
-
-            <article class="single-article-card" style="background: #ffffff; border-radius: 20px; padding: 2.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;">
-                <header class="single-article-header" style="margin-bottom: 2.5rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 1.75rem;">
-                    <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
-                        <span class="badge badge-solid" style="background: #b91c1c; color: #ffffff; padding: 0.35rem 0.85rem; border-radius: 20px; font-weight: 700; font-size: 0.85rem;">
-                            🥋 Guía Educativa e Institucional
-                        </span>
-                        <span style="color: #64748b; font-size: 0.9rem;">📚 Referencia Marcial JKA</span>
+<body class="home-editorial editorial-page editorial-reading editorial-guide">
+    <!-- SITE_NAV -->
+    <main id="main-content" tabindex="-1">
+        <article>
+            <header class="editorial-masthead editorial-masthead--dark">
+                <div class="home-shell editorial-masthead__inner editorial-guide__intro">
+                    <div class="home-stack">
+                        <nav class="editorial-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Karate-Do Shotokan JKA</span></nav>
+                        <p class="home-label">Guía Educativa e Institucional</p>
+                        <h1>Karate-Do Shotokan JKA: Historia, Principios y Tradición</h1>
+                        <p class="editorial-meta">Publicado por: Dojo Samurai JKA Villa Alemana</p>
                     </div>
-                    <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; line-height: 1.3; margin-bottom: 1rem;">
-                        Karate-Do Shotokan JKA: Historia, Principios y Tradición
-                    </h1>
-                    <p style="color: #64748b; font-size: 1rem; font-weight: 600;">
-                        Publicado por: <span style="color: #0f172a;">Dojo Samurai JKA Villa Alemana</span>
-                    </p>
-                </header>
-
-                <div class="single-article-body" style="color: #334155; font-size: 1.05rem; line-height: 1.8;">
-                    
+                    <figure class="home-media editorial-guide__hero">
+                        <img src="/assets/galeria/grupo-karate-seiza-05.webp" srcset="/assets/galeria/grupo-karate-seiza-05-800w.webp 800w, /assets/galeria/grupo-karate-seiza-05.webp 1600w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1279px) 40vw, 490px" width="1600" height="1067" alt="Grupo del dojo sentado en seiza" decoding="async" fetchpriority="high">
+                    </figure>
+                </div>
+            </header>
+            <div class="editorial-surface editorial-reading__surface">
+                <div class="editorial-prose">
                     <!-- Lead Paragraph -->
-                    <p class="news-lead-paragraph" style="font-size: 1.15rem; color: #0f172a; line-height: 1.8; margin-bottom: 2rem;">
+                    <p class="news-lead-paragraph">
                         <strong>El Karate-Do Shotokan JKA es una disciplina marcial tradicional orientada a la formación integral del ser humano. A través del rigor técnico, la etiqueta marcial y la superación constante, el Shotokan preserva el espíritu genuino del Budo: perfeccionar el carácter y promover el autocontrol antes que la confrontación.</strong>
                     </p>
 
                     <!-- Section 1 -->
-                    <h2 style="color: #0f172a; font-weight: 800; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 2px solid #fee2e2; padding-bottom: 0.5rem;">
+                    <h2>
                         1. ¿Qué es el Karate Shotokan Tradicional?
                     </h2>
                     <p>
@@ -1054,13 +949,13 @@ ${JSON.stringify(graphSchema, null, 4)}
                     </p>
 
                     <!-- Section 2 -->
-                    <h2 style="color: #0f172a; font-weight: 800; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 2px solid #fee2e2; padding-bottom: 0.5rem;">
+                    <h2>
                         2. Orígenes e Historia: El Legado de Gichin Funakoshi
                     </h2>
-                    <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; margin: 1.5rem 0;">
-                        <img src="../assets/ui/animacion/Funakoshi1.webp" alt="Maestro Gichin Funakoshi promotor del Karate Shotokan tradicional" width="473" height="648" loading="lazy" decoding="async" style="max-width: 240px; height: auto; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
-                        <div style="flex: 1; min-width: 260px;">
-                            <p style="margin-top: 0;">
+                    <div class="editorial-guide__history">
+                        <img src="../assets/ui/animacion/Funakoshi1.webp" alt="Maestro Gichin Funakoshi promotor del Karate Shotokan tradicional" width="473" height="648" loading="lazy" decoding="async">
+                        <div>
+                            <p>
                                 El maestro <strong>Gichin Funakoshi</strong> (1868-1957), nacido en Shuri, Okinawa, fue la figura fundamental en la transmisión y desarrollo del arte que posteriormente se consolidó como Shotokan. Tras formarse en Okinawa bajo la tutela de los maestros Ankō Asato y Ankō Itosu, Funakoshi dedicó su vida a sistematizar la enseñanza del karate e integrarlo en la educación física e intelectual.
                             </p>
                             <p>
@@ -1076,7 +971,7 @@ ${JSON.stringify(graphSchema, null, 4)}
                     </p>
 
                     <!-- Section 3 -->
-                    <h2 style="color: #0f172a; font-weight: 800; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 2px solid #fee2e2; padding-bottom: 0.5rem;">
+                    <h2>
                         3. La Japan Karate Association (JKA)
                     </h2>
                     <p>
@@ -1087,101 +982,99 @@ ${JSON.stringify(graphSchema, null, 4)}
                     </p>
 
                     <!-- Section 4 -->
-                    <h2 style="color: #0f172a; font-weight: 800; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 2px solid #fee2e2; padding-bottom: 0.5rem;">
+                    <h2>
                         4. Los Tres Pilares del Entrenamiento: Kihon, Kata y Kumite
                     </h2>
                     <p>
                         La práctica del Karate Shotokan JKA se estructura sobre tres pilares interconectados que aseguran un desarrollo técnico progresivo y seguro:
                     </p>
-                    
-                    <h3 style="color: #0f172a; font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">
-                        🥋 Kihon: Fundamentos y Construcción Técnica
-                    </h3>
-                    <p>
-                        El <strong>Kihon</strong> es la práctica consciente y repetitiva de las técnicas básicas: posturas (<em>dachi</em>), desplazamientos, bloqueos (<em>uke</em>), golpes de puño (<em>tsuki</em>), ataques de mano abierta (<em>uchi</em>) y patadas (<em>geri</em>). En el Kihon se ejercitan la alineación corporal, la trayectoria precisa, el equilibrio, la velocidad, la potencia, la coordinación y el control del impacto. Constituye la base indispensable sobre la que se construyen la forma y el combate.
-                    </p>
 
-                    <h3 style="color: #0f172a; font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">
-                        📜 Kata: Estructura, Expresión y Aplicación
-                    </h3>
-                    <p>
-                        El <strong>Kata</strong> es una secuencia formal predeterminada que integra desplazamientos, giros, cambios de dirección, ritmo, control de la respiración y concentración mental. Lejos de ser una rutina estática, el Kata encierra la memoria técnica y táctica de la escuela. El estudio de sus aplicaciones prácticas reales frente a situaciones de autodefensa se denomina <em>Bunkai</em> o <em>Oyo</em>.
-                    </p>
-
-                    <h3 style="color: #0f172a; font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">
-                        ⚔️ Kumite: Aplicación Práctica y Etiqueta Marcial
-                    </h3>
-                    <p>
-                        El <strong>Kumite</strong> es el trabajo con compañero donde se ponen a prueba la distancia adecuada (<em>Ma-ai</em>), la oportunidad o timing (<em>De-ai</em>), la capacidad de reacción, la precisión técnica y el autocontrol absoluto para no causar daño.
-                    </p>
-                    <p style="margin-bottom: 0.5rem;">
-                        La JKA aplica una progresión pedagógica gradual que garantiza el aprendizaje seguro:
-                    </p>
-                    <ul style="margin-top: 0.25rem; margin-bottom: 1.5rem;">
-                        <li><strong>Gohon / Sanbon Kumite:</strong> Combate estructurado a cinco o tres pasos para fijar distancia y bloqueos básicos.</li>
-                        <li><strong>Kihon Ippon Kumite:</strong> Combate básico a un paso con ataque prefijado para entrenar la respuesta inmediata con máxima potencia y control.</li>
-                        <li><strong>Jiyu Ippon Kumite:</strong> Combate semi-libre a un paso con movilidad continua y distancia real.</li>
-                        <li><strong>Jiyu Kumite:</strong> Combate libre supervisado donde se aplican combinaciones tácticas bajo estricto autocontrol y normas de etiqueta marcial.</li>
-                    </ul>
+                    <div class="editorial-guide__pillars">
+                        <section class="editorial-guide__pillar">
+                            <h3>🥋 Kihon: Fundamentos y Construcción Técnica</h3>
+                            <p>
+                                El <strong>Kihon</strong> es la práctica consciente y repetitiva de las técnicas básicas: posturas (<em>dachi</em>), desplazamientos, bloqueos (<em>uke</em>), golpes de puño (<em>tsuki</em>), ataques de mano abierta (<em>uchi</em>) y patadas (<em>geri</em>). En el Kihon se ejercitan la alineación corporal, la trayectoria precisa, el equilibrio, la velocidad, la potencia, la coordinación y el control del impacto. Constituye la base indispensable sobre la que se construyen la forma y el combate.
+                            </p>
+                        </section>
+                        <section class="editorial-guide__pillar">
+                            <h3>📜 Kata: Estructura, Expresión y Aplicación</h3>
+                            <p>
+                                El <strong>Kata</strong> es una secuencia formal predeterminada que integra desplazamientos, giros, cambios de dirección, ritmo, control de la respiración y concentración mental. Lejos de ser una rutina estática, el Kata encierra la memoria técnica y táctica de la escuela. El estudio de sus aplicaciones prácticas reales frente a situaciones de autodefensa se denomina <em>Bunkai</em> o <em>Oyo</em>.
+                            </p>
+                        </section>
+                        <section class="editorial-guide__pillar">
+                            <h3>⚔️ Kumite: Aplicación Práctica y Etiqueta Marcial</h3>
+                            <p>
+                                El <strong>Kumite</strong> es el trabajo con compañero donde se ponen a prueba la distancia adecuada (<em>Ma-ai</em>), la oportunidad o timing (<em>De-ai</em>), la capacidad de reacción, la precisión técnica y el autocontrol absoluto para no causar daño.
+                            </p>
+                            <p>La JKA aplica una progresión pedagógica gradual que garantiza el aprendizaje seguro:</p>
+                            <ul>
+                                <li><strong>Gohon / Sanbon Kumite:</strong> Combate estructurado a cinco o tres pasos para fijar distancia y bloqueos básicos.</li>
+                                <li><strong>Kihon Ippon Kumite:</strong> Combate básico a un paso con ataque prefijado para entrenar la respuesta inmediata con máxima potencia y control.</li>
+                                <li><strong>Jiyu Ippon Kumite:</strong> Combate semi-libre a un paso con movilidad continua y distancia real.</li>
+                                <li><strong>Jiyu Kumite:</strong> Combate libre supervisado donde se aplican combinaciones tácticas bajo estricto autocontrol y normas de etiqueta marcial.</li>
+                            </ul>
+                        </section>
+                    </div>
 
                     <!-- Section 5: Unity -->
-                    <div class="news-highlight-box" style="background: rgba(15, 23, 42, 0.03); border-left: 4px solid #0f172a; padding: 1.25rem 1.5rem; border-radius: 12px; margin: 2rem 0;">
-                        <h3 style="margin-top: 0; color: #0f172a; font-weight: 800; font-size: 1.2rem; margin-bottom: 0.5rem;">
+                    <div class="news-highlight-box">
+                        <h3>
                             🔄 La Unidad Formativa: Kihon + Kata + Kumite
                         </h3>
-                        <p style="margin: 0; color: #334155; font-size: 1rem; line-height: 1.7;">
+                        <p>
                             Kihon, Kata y Kumite no representan disciplinas aisladas ni independientes. Forman una <strong>tríada pedagógica indivisible</strong>: el <em>Kihon</em> construye la técnica, el <em>Kata</em> la organiza y expresa en movimiento formal, y el <em>Kumite</em> la valida en el intercambio dinámico con un compañero. El dominio en uno fortalece inevitablemente a los otros dos.
                         </p>
                     </div>
 
                     <!-- Section 6: Dojo Kun -->
-                    <h2 style="color: #0f172a; font-weight: 800; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 2px solid #fee2e2; padding-bottom: 0.5rem;">
+                    <h2>
                         5. El Dojo Kun: Filosofía y Código Marcial
                     </h2>
                     <p>
                         El <strong>Dojo Kun</strong> es el conjunto de principios filosóficos formulados para orientar el comportamiento del estudiante tanto dentro del dojo como en su vida personal y social. Cada precepto comienza con el término <em>Hitotsu</em> (Uno / Primero), denotando que cada principio posee la misma máxima prioridad espiritual:
                     </p>
 
-                    <div class="dojokun-list" style="margin: 1.5rem 0;">
-                        <div class="dojokun-item" style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; padding: 1rem; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
-                            <span style="background: #b91c1c; color: white; min-width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; margin-top: 0.2rem;">1</span>
+                    <div class="dojokun-list">
+                        <div class="dojokun-item">
+                            <span>1</span>
                             <div>
-                                <p style="margin: 0; font-weight: 800; color: #0f172a; font-size: 1.05rem;">Intentar perfeccionar el carácter (一、人格完成に努むること)</p>
-                                <p style="margin: 0.35rem 0 0 0; color: #64748b; font-size: 0.95rem; line-height: 1.5;">El objetivo final del Karate-Do no reside en la victoria física, sino en el cultivo del honor, la madurez emocional y la integridad personal.</p>
+                                <p>Intentar perfeccionar el carácter (一、人格完成に努むること)</p>
+                                <p>El objetivo final del Karate-Do no reside en la victoria física, sino en el cultivo del honor, la madurez emocional y la integridad personal.</p>
                             </div>
                         </div>
-                        <div class="dojokun-item" style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; padding: 1rem; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
-                            <span style="background: #b91c1c; color: white; min-width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; margin-top: 0.2rem;">2</span>
+                        <div class="dojokun-item">
+                            <span>2</span>
                             <div>
-                                <p style="margin: 0; font-weight: 800; color: #0f172a; font-size: 1.05rem;">Ser sincero y leal (一、誠の道を守ること)</p>
-                                <p style="margin: 0.35rem 0 0 0; color: #64748b; font-size: 0.95rem; line-height: 1.5;">Actuar con honestidad en la palabra y el compromiso técnico, manteniendo la lealtad hacia la enseñanza, los compañeros y la verdad.</p>
+                                <p>Ser sincero y leal (一、誠の道を守ること)</p>
+                                <p>Actuar con honestidad en la palabra y el compromiso técnico, manteniendo la lealtad hacia la enseñanza, los compañeros y la verdad.</p>
                             </div>
                         </div>
-                        <div class="dojokun-item" style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; padding: 1rem; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
-                            <span style="background: #b91c1c; color: white; min-width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; margin-top: 0.2rem;">3</span>
+                        <div class="dojokun-item">
+                            <span>3</span>
                             <div>
-                                <p style="margin: 0; font-weight: 800; color: #0f172a; font-size: 1.05rem;">Cultivar el espíritu del esfuerzo (一、努力の精神を養うこと)</p>
-                                <p style="margin: 0.35rem 0 0 0; color: #64748b; font-size: 0.95rem; line-height: 1.5;">Perseverar ante las dificultades físicas y mentales con constancia, dedicación y voluntad inquebrantable (<em>Persistencia / Doryoku</em>).</p>
+                                <p>Cultivar el espíritu del esfuerzo (一、努力の精神を養うこと)</p>
+                                <p>Perseverar ante las dificultades físicas y mentales con constancia, dedicación y voluntad inquebrantable (<em>Persistencia / Doryoku</em>).</p>
                             </div>
                         </div>
-                        <div class="dojokun-item" style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; padding: 1rem; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
-                            <span style="background: #b91c1c; color: white; min-width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; margin-top: 0.2rem;">4</span>
+                        <div class="dojokun-item">
+                            <span>4</span>
                             <div>
-                                <p style="margin: 0; font-weight: 800; color: #0f172a; font-size: 1.05rem;">Respetar a los demás (一、礼儀を重んずること)</p>
-                                <p style="margin: 0.35rem 0 0 0; color: #64748b; font-size: 0.95rem; line-height: 1.5;">Demostrar cortesía sincera, amabilidad y respeto irrestricto hacia los instructores, compañeros y la sociedad en general.</p>
+                                <p>Respetar a los demás (一、礼儀を重んずること)</p>
+                                <p>Demostrar cortesía sincera, amabilidad y respeto irrestricto hacia los instructores, compañeros y la sociedad en general.</p>
                             </div>
                         </div>
-                        <div class="dojokun-item" style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; padding: 1rem; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
-                            <span style="background: #b91c1c; color: white; min-width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; margin-top: 0.2rem;">5</span>
+                        <div class="dojokun-item">
+                            <span>5</span>
                             <div>
-                                <p style="margin: 0; font-weight: 800; color: #0f172a; font-size: 1.05rem;">Desarrollar el autocontrol (一、血気の勇を戒むること)</p>
-                                <p style="margin: 0.35rem 0 0 0; color: #64748b; font-size: 0.95rem; line-height: 1.5;">Refrenar los impulsos de violencia e impulsividad irreflexiva, encauzando la fuerza propia con serenidad y responsabilidad moral.</p>
+                                <p>Desarrollar el autocontrol (一、血気の勇を戒むること)</p>
+                                <p>Refrenar los impulsos de violencia e impulsividad irreflexiva, encauzando la fuerza propia con serenidad y responsabilidad moral.</p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Section 7: Grados -->
-                    <h2 style="color: #0f172a; font-weight: 800; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 2px solid #fee2e2; padding-bottom: 0.5rem;">
+                    <h2>
                         6. Sistema de Grados y Progresión Técnica JKA
                     </h2>
                     <p>
@@ -1191,39 +1084,39 @@ ${JSON.stringify(graphSchema, null, 4)}
                         <li><strong>Grados Kyu (Etapas de Aprendizaje):</strong> Etapas formacionales previas a los grados Dan, desde 10º Kyu (cinturón blanco) hasta 1º Kyu (cinturón marrón). En esta fase se adquieren las bases biomecánicas, la coordinación y las formas iniciales.</li>
                         <li><strong>Grados Dan (Cinturón Negro):</strong> Niveles avanzados de desarrollo técnico y conocimiento marcial que inician en 1er Dan (<em>Shodan</em>), marcando el comienzo del estudio profundo del Budo.</li>
                     </ul>
-                    <div style="margin: 1.5rem 0;">
-                        <a href="../index.html#grados" style="color: #b91c1c; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
+                    <div>
+                        <a href="../index.html#grados">
                             🥋 Ver esquema detallado de grados en la Home ➔
                         </a>
                     </div>
-                    <div style="text-align: center; margin: 1.5rem 0 2rem 0;">
-                        <img src="../assets/ui/grados_jka.png" alt="Esquema oficial de grados Kyu y Dan Karate Shotokan JKA Chile" width="551" height="513" loading="lazy" decoding="async" style="max-width: 100%; height: auto; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+                    <div class="editorial-guide__grades">
+                        <img src="../assets/ui/grados_jka.png" alt="Esquema oficial de grados Kyu y Dan Karate Shotokan JKA Chile" width="551" height="513" loading="lazy" decoding="async">
                     </div>
 
                     <!-- Section 8: What Karate Develops -->
-                    <h2 style="color: #0f172a; font-weight: 800; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 2px solid #fee2e2; padding-bottom: 0.5rem;">
+                    <h2>
                         7. ¿Qué desarrolla la práctica del Karate Shotokan?
                     </h2>
                     <p>
                         La práctica continuada y metódica del Karate Shotokan JKA —a través del trabajo integrado de Kihon, Kata y Kumite— contribuye de manera progresiva al desarrollo integral del practicante en múltiples dimensiones:
                     </p>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0;">
-                        <div style="background: #f8fafc; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid #e2e8f0;">
-                            <h4 style="margin: 0 0 0.35rem 0; color: #b91c1c; font-size: 1.05rem;">💪 Desarrollo Físico</h4>
-                            <p style="margin: 0; color: #475569; font-size: 0.95rem; line-height: 1.5;">Mejora la coordinación motriz, el equilibrio, la fuerza funcional, la flexibilidad articular, la movilidad corporal y la condición física general.</p>
+                    <div class="editorial-guide__benefits">
+                        <div>
+                            <h3>💪 Desarrollo Físico</h3>
+                            <p>Mejora la coordinación motriz, el equilibrio, la fuerza funcional, la flexibilidad articular, la movilidad corporal y la condición física general.</p>
                         </div>
-                        <div style="background: #f8fafc; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid #e2e8f0;">
-                            <h4 style="margin: 0 0 0.35rem 0; color: #b91c1c; font-size: 1.05rem;">🧠 Enfoque Mental</h4>
-                            <p style="margin: 0; color: #475569; font-size: 0.95rem; line-height: 1.5;">Favorece la concentración, la capacidad de reacción rápida, la memoria neuromuscular y la claridad bajo presión.</p>
+                        <div>
+                            <h3>🧠 Enfoque Mental</h3>
+                            <p>Favorece la concentración, la capacidad de reacción rápida, la memoria neuromuscular y la claridad bajo presión.</p>
                         </div>
-                        <div style="background: #f8fafc; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid #e2e8f0;">
-                            <h4 style="margin: 0 0 0.35rem 0; color: #b91c1c; font-size: 1.05rem;">🛡️ Formación del Carácter</h4>
-                            <p style="margin: 0; color: #475569; font-size: 0.95rem; line-height: 1.5;">Fomenta la disciplina, la perseverancia, el respeto ético, la autoconfianza y el autocontrol emocional.</p>
+                        <div>
+                            <h3>🛡️ Formación del Carácter</h3>
+                            <p>Fomenta la disciplina, la perseverancia, el respeto ético, la autoconfianza y el autocontrol emocional.</p>
                         </div>
                     </div>
 
                     <!-- Section 9: Target Audience -->
-                    <h2 style="color: #0f172a; font-weight: 800; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 2px solid #fee2e2; padding-bottom: 0.5rem;">
+                    <h2>
                         8. ¿Para quién es el Karate Shotokan JKA?
                     </h2>
                     <p>
@@ -1235,12 +1128,12 @@ ${JSON.stringify(graphSchema, null, 4)}
                         <li><strong>Practicantes de otros estilos:</strong> Quienes provienen de otras escuelas y desean explorar la biomecánica, precisión y profundidad técnica del Shotokan JKA.</li>
                         <li><strong>Adultos enfocados en salud y superación personal:</strong> Personas interesadas en fortalecer la condición física, flexibilidad, coordinación motor, templanza y manejo del estrés diario.</li>
                     </ul>
-                    <p style="background: #fff1f2; border: 1px solid #fecdd3; padding: 0.85rem 1.25rem; border-radius: 10px; color: #9f1239; font-size: 0.95rem; font-weight: 600;">
-                        ℹ️ <strong>Información importante sobre nuestra oferta actual:</strong> Las clases en Dojo Samurai JKA Villa Alemana están dirigidas de forma exclusiva a <strong>adultos desde los 18 años de edad</strong>.
+                    <p class="editorial-note">
+                        ℹ️ <strong>Información importante sobre nuestra oferta actual:</strong> Dojo Samurai JKA Villa Alemana ofrece <a href="/#planes">planes para adultos desde los 18 años</a> y un <a href="/#programa-infantil">programa infantil</a> los sábados de 12:15 a 13:15 hrs.
                     </p>
 
                     <!-- Section 10: Dojo Samurai vs VIPALU -->
-                    <h2 style="color: #0f172a; font-weight: 800; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 2px solid #fee2e2; padding-bottom: 0.5rem;">
+                    <h2>
                         9. Formación en Dojo Samurai JKA Villa Alemana
                     </h2>
                     <p>
@@ -1251,87 +1144,34 @@ ${JSON.stringify(graphSchema, null, 4)}
                     </p>
 
                     <!-- CTA Box -->
-                    <div style="margin-top: 3rem; padding: 2rem; background: rgba(185, 28, 28, 0.04); border-left: 4px solid #b91c1c; border-radius: 14px; display: flex; flex-direction: column; gap: 1rem;">
-                        <h3 style="margin: 0; color: #b91c1c; font-size: 1.35rem; font-weight: 800;">
+                    <aside class="editorial-callout" aria-label="Clases en el dojo">
+                        <h3>
                             🥋 Entrena Karate Shotokan JKA en Villa Alemana
                         </h3>
-                        <p style="margin: 0; color: #334155; font-size: 1.05rem; line-height: 1.6;">
-                            Clases para adultos desde los 18 años, de 21:00 a 22:00 hrs. Arma tu semana eligiendo 2 o 3 días entre lunes y viernes, según tu plan y los cupos. Sábado y domingo no están incluidos. Solicita tu clase de prueba sin costo.
+                        <p>
+                            Clases para adultos desde los 18 años, de 21:00 a 22:00 hrs. Arma tu semana eligiendo 2 o 3 días entre lunes y viernes, según tu plan y los cupos. Los planes de adultos no incluyen sábados ni domingos. Solicita tu clase de prueba sin costo.
                         </p>
-                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
-                            <a href="https://wa.me/56942825617?text=Hola%2C%20le%C3%AD%20la%20gu%C3%ADa%20de%20Karate%20Shotokan%20JKA%20en%20la%20web%20del%20dojo%20y%20quisiera%20consultar%20c%C3%B3mo%20comenzar."
-                               target="_blank" rel="noopener noreferrer" 
-                               style="background: #25d366; color: #ffffff; padding: 0.8rem 1.5rem; border-radius: 10px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 15px rgba(37,211,102,0.3);" data-track-event="click_whatsapp" data-track-intent="comenzar_karate" data-track-placement="guia_jka">
+                        <div class="home-actions">
+                            <a class="home-button home-button--red" href="https://wa.me/56942825617?text=Hola%2C%20le%C3%AD%20la%20gu%C3%ADa%20de%20Karate%20Shotokan%20JKA%20en%20la%20web%20del%20dojo%20y%20quisiera%20consultar%20c%C3%B3mo%20comenzar."
+                               target="_blank" rel="noopener noreferrer"
+                               data-track-event="click_whatsapp" data-track-intent="comenzar_karate" data-track-placement="guia_jka">
                                 💬 Consultar por WhatsApp
                             </a>
-                            <a href="/#planes"
-                               style="background: #0f172a; color: #ffffff; padding: 0.8rem 1.5rem; border-radius: 10px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
+                            <a class="home-button home-button--outline" href="/#planes"
+                              >
                                 Ver planes y horarios
                             </a>
-                            <a href="/noticias" 
-                               style="background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; padding: 0.8rem 1.5rem; border-radius: 10px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
+                            <a class="home-button home-button--outline" href="/noticias"
+                              >
                                 📰 Ver Noticias y Eventos
                             </a>
                         </div>
-                    </div>
-
+                    </aside>
                 </div>
-            </article>
-        </div>
+            </div>
+        </article>
     </main>
-
-    <!-- Institutional Site Footer -->
-    <footer id="footer" class="site-footer">
-        <div class="container footer-container">
-            <div class="footer-grid">
-                <div class="footer-col footer-brand-col">
-                    <h3 class="footer-brand-title">DOJO SAMURAI VILLA ALEMANA</h3>
-                    <p class="footer-brand-desc">
-                        Promoviendo el Karate-Do tradicional de la Japan Karate Association (JKA) en Villa Alemana. Formación integral, salud y disciplina marcial.
-                    </p>
-                </div>
-                <div class="footer-col">
-                    <h4 class="footer-col-title">NAVEGACIÓN</h4>
-                    <ul class="footer-links-list">
-                        <li><a href="../index.html#about">Nosotros</a></li>
-                        <li><a href="/karate-shotokan-jka/">Shotokan JKA</a></li>
-                        <li><a href="../index.html#grados">Grados</a></li>
-                        <li><a href="/#planes">Planes y horarios</a></li>
-                        <li><a href="/articulos/">Artículos</a></li>
-                        <li><a href="/noticias">Noticias</a></li>
-                        <li><a href="../index.html#contact">Contacto</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h4 class="footer-col-title">UBICACIÓN & CONTACTO</h4>
-                    <ul class="footer-contact-list">
-                        <li>
-                            <a href="https://wa.me/56942825617?text=Hola%2C%20encontr%C3%A9%20el%20contacto%20al%20final%20de%20la%20p%C3%A1gina%20de%20Dojo%20Samurai%20JKA%20y%20quisiera%20informaci%C3%B3n%20sobre%20las%20clases." target="_blank" rel="noopener noreferrer" data-track-event="click_whatsapp" data-track-intent="consulta_general" data-track-placement="footer">
-                                <span class="footer-list-icon">💬</span> WhatsApp (+56 9 4282 5617)
-                            </a>
-                        </li>
-                        <li>
-                            <a href="mailto:samurai.jka.valemana@gmail.com">
-                                <span class="footer-list-icon">✉️</span> samurai.jka.valemana@gmail.com
-                            </a>
-                        </li>
-                        <li>
-                            <div class="footer-location-item">
-                                <span class="footer-list-icon">📍</span>
-                                <span>Balmaceda 188, casa 2, Universo Vipalu, Villa Alemana</span>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom-bar">
-                <p class="copyright-text">&copy; 2026 Dojo Samurai Villa Alemana. Todos los derechos reservados.</p>
-                <p><a href="/politica-de-privacidad">Política de privacidad</a> · <button type="button" class="footer-consent-link" data-open-consent>Preferencias de analítica</button></p>
-            </div>
-        </div>
-    </footer>
-
-    <script defer src="../script.js?v=95.0"></script>
+    <!-- SITE_FOOTER -->
 </body>
 </html>`;
 }

@@ -155,6 +155,7 @@ function copyDirSync(src, dest) {
         if (srcPath === path.join(rootDir, 'assets', 'galeria', 'web')) continue;
         // The supplied package is local input; only selected WebP assets may ship.
         if (srcPath === path.join(rootDir, 'assets/noticias/noticia_hospital_quilpue_web')) continue;
+        if (srcPath === path.join(rootDir, 'assets/noticias/Examen de Grado')) continue;
         if (srcPath === path.join(rootDir, 'assets/noticias/Hospital-Quilpue')
             && (!hospitalPhotosAuthorized || hospitalNews?.publicationMode !== 'photos'
                 || !buildNews.some(article => article.slug === hospitalSlug))) continue;
@@ -810,6 +811,7 @@ ${resolvedContent}
     </main>
     <!-- SITE_FOOTER -->
     <script defer src="/assets/js/news-share.js?v=1.0"></script>
+    <script defer src="/assets/js/news-gallery.js?v=${contentHash('assets/js/news-gallery.js')}"></script>
 </body>
 </html>`;
     if (slug === hospitalSlug) {

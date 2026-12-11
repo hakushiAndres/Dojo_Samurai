@@ -93,11 +93,9 @@ test('built article, listing, public data and sitemap publish the authorized pho
     assert.equal(fs.existsSync(path.join(root, 'dist/assets/noticias/noticia_hospital_quilpue_web')), false);
 });
 
-test('live listing renderer puts the latest featured publication first with institutional badge and responsive cover', () => {
+test('live listing renderer gives the hospital search result an institutional badge and responsive cover', () => {
     const {grid, search} = startListing();
     search.value = 'quilpué';
-    search.handlers.input({target:search});
-    search.value = '';
     search.handlers.input({target:search});
     assert.equal(cardIds(grid.innerHTML)[0], slug);
     const first = grid.innerHTML.split('</article>')[0];
@@ -127,7 +125,7 @@ test('initial HTML contains every public card exactly once in shared order, with
     const expected = listingApi.selectArticles(source).map(a => a.id);
     assert.deepEqual(cardIds(initialCards(html)), expected);
     assert.deepEqual(snapshot.map(a => a.id), expected);
-    assert.equal(expected[0], slug);
+    assert.equal(expected[0], 'primer-examen-de-grado-dojo-samurai-villa-alemana');
     assert.equal(new Set(expected).size, expected.length);
     assert.equal(initialCards(html).trim(), listingApi.renderCards(snapshot).trim());
     assert.doesNotMatch(JSON.stringify(snapshot), /publicationChecks|publicationMode/);
@@ -205,12 +203,11 @@ test('desktop and mobile initialization keep the initial order, featured cover a
     for (const width of [1440, 375]) {
         const page = startListing({width});
         assert.deepEqual(cardIds(page.grid.innerHTML), initial);
-        assert.equal(initial[0], slug);
+        assert.equal(initial[0], 'primer-examen-de-grado-dojo-samurai-villa-alemana');
         assert.equal(new Set(cardIds(page.grid.innerHTML)).size, initial.length);
         const first = page.grid.innerHTML.split('</article>')[0];
         assert.match(first, /news-hero-card/);
-        assert.ok(first.includes(article.image));
-        assert.ok(first.includes('ACTIVIDAD DEL DOJO'));
+        assert.ok(first.includes('assets/noticias/Examen-de-Grado/participantes-del-examen.jpg'));
         assert.equal(page.fetches(), 0);
     }
 });
@@ -227,7 +224,7 @@ test('real category and search handlers filter and restore the ordered list with
     assert.equal(cardIds(page.grid.innerHTML).length, 0);
     page.search.value = '';
     page.search.handlers.input({target:page.search});
-    assert.deepEqual(cardIds(page.grid.innerHTML), source.filter(a=>a.category==='Eventos').map(a=>a.id));
+    assert.deepEqual(cardIds(page.grid.innerHTML), listingApi.selectArticles(source, 'Eventos').map(a=>a.id));
     click('all');
     assert.deepEqual(cardIds(page.grid.innerHTML), cardIds(initialCards(listingHtml())));
     page.search.value = 'distancia y desescalamiento'; // excerpt search
@@ -287,7 +284,7 @@ test('missing enhancement or invalid snapshot preserves initial cards and never 
     for (const options of [{missingApi:true},{snapshot:'{invalid json'},{snapshot:'{}'}]) {
         const page = startListing(options);
         assert.equal(page.grid.innerHTML, initialCards(listingHtml()));
-        assert.equal(cardIds(page.grid.innerHTML)[0], slug);
+        assert.equal(cardIds(page.grid.innerHTML)[0], 'primer-examen-de-grado-dojo-samurai-villa-alemana');
         assert.equal(page.fetches(), 0);
     }
     const draft = {...article, id:'draft-hidden',slug:'draft-hidden',status:'draft'};

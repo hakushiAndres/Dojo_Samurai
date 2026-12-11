@@ -69,5 +69,24 @@
     "imageWidths": [400, 640, 800, 1280],
     "badgeText": "ACTIVIDAD DEL DOJO",
     "dateModified": "2026-11-14"
+  },
+  {
+    "id": "primer-examen-de-grado-dojo-samurai-villa-alemana",
+    "slug": "primer-examen-de-grado-dojo-samurai-villa-alemana",
+    "title": "Primer examen de grado para alumnos del Dojo Samurai Villa Alemana",
+    "seoTitle": "Primer examen de grado | Dojo Samurai Villa Alemana",
+    "seoDescription": "Joaquín Vásquez, Pablo Vásquez y Alexander Díaz rindieron su examen para cinturón amarillo bajo la dirección del Sensei Raúl Puchi Zarecht.",
+    "date": "2026-12-05",
+    "dateFormatted": "5 de diciembre de 2026",
+    "category": "Eventos",
+    "author": "Dojo Samurai Villa Alemana",
+    "image": "assets/noticias/Examen-de-Grado/participantes-del-examen.jpg",
+    "imageAlt": "Foto grupal de los participantes del examen de grado",
+    "imageWidth": 1600,
+    "imageHeight": 1200,
+    "excerpt": "Tres alumnos del Dojo Samurai Villa Alemana rindieron su primer examen de grado, dirigido por el Sensei Raúl Puchi Zarecht.",
+    "readTime": "1 min de lectura",
+    "featured": true,
+    "content": "<p class=\"news-lead-paragraph\">El sábado 5 de diciembre de 2026, Joaquín Vásquez, Pablo Vásquez y Alexander Díaz rindieron su examen de grado para cinturón amarillo junto a otros alumnos. El examen fue dirigido por el Sensei Raúl Puchi Zarecht, quien exigió a los alumnos al máximo, llevándolos a demostrar el máximo KIME en cada repetición.</p><p>Joaquín, Pablo y Alexander son los primeros alumnos del Dojo Samurai Villa Alemana en afrontar un examen de grado. Con este paso, han abierto la primera puerta de un camino largo y enriquecedor en el Karate-Do.</p><p>Como dojo, les expresamos nuestro respeto y reconocemos el esfuerzo con que asumieron este desafío. Los alentamos a seguir avanzando con la misma dedicación.</p><h2>Fotos de la jornada</h2><div class=\"news-gallery-grid\"><figure><img src=\"/assets/noticias/Examen-de-Grado/alumnos-cinturon-amarillo.jpg\" width=\"1200\" height=\"1600\" loading=\"lazy\" decoding=\"async\" alt=\"Tres alumnos con cinturón amarillo posan en el dojo\"></figure><figure><img src=\"/assets/noticias/Examen-de-Grado/alumnos-e-instructor.jpg\" width=\"1600\" height=\"1200\" loading=\"lazy\" decoding=\"async\" alt=\"Tres alumnos con cinturón amarillo posan junto a un instructor\"></figure><figure><img src=\"/assets/noticias/Examen-de-Grado/foto-vertical-del-examen.jpg\" width=\"901\" height=\"1600\" loading=\"lazy\" decoding=\"async\" alt=\"Tres alumnos de cinturón amarillo y un instructor conversan en el dojo\"></figure></div>"
   }
 ]

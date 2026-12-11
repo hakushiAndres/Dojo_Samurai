@@ -188,6 +188,64 @@
 }
 .editorial-news-detail .news-gallery-grid figure { margin: 0; }
 .editorial-news-detail .news-gallery-grid img { width: 100%; height: auto !important; border-radius: 6px !important; }
+.editorial-news-detail .single-article-body .news-gallery-carousel { grid-template-columns: minmax(0, 1fr); }
+.news-gallery-carousel [hidden], .news-photo-viewer [hidden] { display: none !important; }
+.news-photo-zoom {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+.news-gallery-carousel .news-photo-zoom {
+    height: clamp(240px, 70vw, 440px);
+    background: var(--ivory);
+    border-radius: 6px;
+}
+.editorial-news-detail .news-gallery-carousel .news-photo-zoom img {
+    height: 100% !important;
+    object-fit: contain;
+}
+.news-photo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 12px;
+}
+.news-photo-controls button, .news-photo-viewer [data-close] {
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.news-photo-zoom:focus-visible, .news-photo-controls button:focus-visible, .news-photo-viewer button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+.news-photo-viewer {
+    width: min(960px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: clamp(12px, 3vw, 24px);
+    border: 0;
+    border-radius: 8px;
+    background: #161616;
+    color: #fff;
+}
+.news-photo-viewer::backdrop { background: rgb(0 0 0 / 80%); }
+.news-photo-viewer > img {
+    display: block;
+    width: 100%;
+    height: min(68dvh, 720px);
+    margin-block: 12px;
+    object-fit: contain;
+    touch-action: pan-y pinch-zoom;
+}
 .editorial-news-detail .single-article-body :is(.news-highlight-box, .news-info-card) {
     background: var(--ivory) !important;
     border-color: var(--line) !important;

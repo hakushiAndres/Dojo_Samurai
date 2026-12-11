@@ -295,7 +295,12 @@
     font-family: "Noto Sans JP", "Yu Gothic", "Meiryo", "Hiragino Sans", sans-serif;
     font-weight: 700;
 }
-.editorial-guide .dojokun-translation { margin-bottom: .4em; font-weight: 700; }
+.editorial-guide .dojokun-item [lang="ja-Latn"] {
+    margin-bottom: .4em;
+    font-size: 1em;
+    font-weight: 400;
+}
+.editorial-guide .dojokun-translation { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
     .editorial-guide .dojokun-item { transition: none; }
     .editorial-guide .dojokun-item:hover { transform: none; }

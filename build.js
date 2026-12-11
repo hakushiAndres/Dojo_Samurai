@@ -1041,41 +1041,41 @@ ${JSON.stringify(graphSchema, null, 4)}
                         <div class="dojokun-item">
                             <span>1</span>
                             <div>
-                                <p lang="ja">一、人格完成に努めること</p>
-                                <p class="dojokun-translation">Intentar perfeccionar el carácter</p>
-                                <p>El objetivo final del Karate-Do no reside en la victoria física, sino en el cultivo del honor, la madurez emocional y la integridad personal.</p>
+                                <p lang="ja">一、人格完成に努むること</p>
+                                <p lang="ja-Latn">Hitotsu, jinkaku kansei ni tsutomuru koto.</p>
+                                <p class="dojokun-translation">Intentar perfeccionar el carácter.</p>
                             </div>
                         </div>
                         <div class="dojokun-item">
                             <span>2</span>
                             <div>
                                 <p lang="ja">一、誠の道を守ること</p>
-                                <p class="dojokun-translation">Ser sincero y leal</p>
-                                <p>Actuar con honestidad en la palabra y el compromiso técnico, manteniendo la lealtad hacia la enseñanza, los compañeros y la verdad.</p>
+                                <p lang="ja-Latn">Hitotsu, makoto no michi o mamoru koto.</p>
+                                <p class="dojokun-translation">Ser correcto, leal, puntual.</p>
                             </div>
                         </div>
                         <div class="dojokun-item">
                             <span>3</span>
                             <div>
                                 <p lang="ja">一、努力の精神を養うこと</p>
-                                <p class="dojokun-translation">Cultivar el espíritu del esfuerzo</p>
-                                <p>Perseverar ante las dificultades físicas y mentales con constancia, dedicación y voluntad inquebrantable (<em>Persistencia / Doryoku</em>).</p>
+                                <p lang="ja-Latn">Hitotsu, doryoku no seishin o yashinau koto.</p>
+                                <p class="dojokun-translation">Tratar de superarse.</p>
                             </div>
                         </div>
                         <div class="dojokun-item">
                             <span>4</span>
                             <div>
                                 <p lang="ja">一、礼儀を重んずること</p>
-                                <p class="dojokun-translation">Respetar a los demás</p>
-                                <p>Demostrar cortesía sincera, amabilidad y respeto irrestricto hacia los instructores, compañeros y la sociedad en general.</p>
+                                <p lang="ja-Latn">Hitotsu, reigi o omonzuru koto.</p>
+                                <p class="dojokun-translation">Respetar a los demás.</p>
                             </div>
                         </div>
                         <div class="dojokun-item">
                             <span>5</span>
                             <div>
-                                <p lang="ja">一、血気の勇を戒めること</p>
-                                <p class="dojokun-translation">Desarrollar el autocontrol</p>
-                                <p>Refrenar los impulsos de violencia e impulsividad irreflexiva, encauzando la fuerza propia con serenidad y responsabilidad moral.</p>
+                                <p lang="ja">一、血気の勇を戒むること</p>
+                                <p lang="ja-Latn">Hitotsu, kekki no yū o imashimuru koto.</p>
+                                <p class="dojokun-translation">Abstenerse de procederes violentos.</p>
                             </div>
                         </div>
                     </div>

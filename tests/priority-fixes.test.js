@@ -169,15 +169,19 @@ test('generated Home and Shotokan guide preserve the approved programmes and sch
     ]);
 });
 
-test('generated Shotokan guide contains the five Dojo Kun precepts in Japanese and Spanish', () => {
+test('generated Shotokan guide contains the five ordered Dojo Kun precepts with romanization and translation', () => {
     const guide = fs.readFileSync(path.join(root, 'dist/karate-shotokan-jka/index.html'), 'utf8');
-    const pairs = [...guide.matchAll(/<p lang="ja">([^<]+)<\/p>\s*<p class="dojokun-translation">([^<]+)<\/p>/g)]
-        .map(([, japanese, spanish]) => [japanese, spanish]);
-    assert.deepEqual(pairs, [
-        ["一、人格完成に努めること","Intentar perfeccionar el carácter"],
-        ["一、誠の道を守ること","Ser sincero y leal"],
-        ["一、努力の精神を養うこと","Cultivar el espíritu del esfuerzo"],
-        ["一、礼儀を重んずること","Respetar a los demás"],
-        ["一、血気の勇を戒めること","Desarrollar el autocontrol"]
-    ]);
+    const cards = [...guide.matchAll(/<div class="dojokun-item">\s*<span>([1-5])<\/span>\s*<div>([\s\S]*?)<\/div>/g)];
+    assert.deepEqual(cards.map(([, number]) => Number(number)), [1, 2, 3, 4, 5]);
+    const expected = [
+        ["一、人格完成に努むること","Hitotsu, jinkaku kansei ni tsutomuru koto.","Intentar perfeccionar el carácter."],
+        ["一、誠の道を守ること","Hitotsu, makoto no michi o mamoru koto.","Ser correcto, leal, puntual."],
+        ["一、努力の精神を養うこと","Hitotsu, doryoku no seishin o yashinau koto.","Tratar de superarse."],
+        ["一、礼儀を重んずること","Hitotsu, reigi o omonzuru koto.","Respetar a los demás."],
+        ["一、血気の勇を戒むること","Hitotsu, kekki no yū o imashimuru koto.","Abstenerse de procederes violentos."]
+    ];
+    for (const [, number, content] of cards) {
+        const lines = content.trim().match(/^<p lang="ja">([^<]+)<\/p>\s*<p lang="ja-Latn">([^<]+)<\/p>\s*<p class="dojokun-translation">([^<]+)<\/p>$/);
+        assert.deepEqual(lines?.slice(1), expected[Number(number) - 1], `Dojo Kun precept ${number}`);
+    }
 });

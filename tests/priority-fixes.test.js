@@ -168,3 +168,16 @@ test('generated Home and Shotokan guide preserve the approved programmes and sch
         ['https://schema.org/Saturday', '12:15', '13:15']
     ]);
 });
+
+test('generated Shotokan guide contains the five Dojo Kun precepts in Japanese and Spanish', () => {
+    const guide = fs.readFileSync(path.join(root, 'dist/karate-shotokan-jka/index.html'), 'utf8');
+    const pairs = [...guide.matchAll(/<p lang="ja">([^<]+)<\/p>\s*<p class="dojokun-translation">([^<]+)<\/p>/g)]
+        .map(([, japanese, spanish]) => [japanese, spanish]);
+    assert.deepEqual(pairs, [
+        ["一、人格完成に努めること","Intentar perfeccionar el carácter"],
+        ["一、誠の道を守ること","Ser sincero y leal"],
+        ["一、努力の精神を養うこと","Cultivar el espíritu del esfuerzo"],
+        ["一、礼儀を重んずること","Respetar a los demás"],
+        ["一、血気の勇を戒めること","Desarrollar el autocontrol"]
+    ]);
+});

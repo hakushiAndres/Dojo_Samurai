@@ -287,9 +287,19 @@
 .editorial-guide__pillar > :last-child { margin-bottom: 0; }
 .editorial-guide .news-highlight-box { padding-inline-start: 1.1rem; border-inline-start: 3px solid var(--martial); }
 .editorial-guide .dojokun-list { display: grid; gap: 1rem; margin-block: 1.5rem; }
-.editorial-guide .dojokun-item { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 14px; border-bottom: 1px solid var(--line); }
+.editorial-guide .dojokun-item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 14px; border-bottom: 1px solid var(--line); }
 .editorial-guide .dojokun-item > span { min-width: 28px; border-bottom: 2px solid var(--martial); color: var(--martial); font-weight: 700; text-align: center; }
-.editorial-guide .dojokun-item > div > p:first-child { margin-bottom: .4em; font-weight: 700; }
+.editorial-guide .dojokun-item p { color: var(--ink); overflow-wrap: anywhere; }
+.editorial-guide .dojokun-item [lang="ja"] {
+    margin-bottom: .3em;
+    font-family: "Noto Sans JP", "Yu Gothic", "Meiryo", "Hiragino Sans", sans-serif;
+    font-weight: 700;
+}
+.editorial-guide .dojokun-translation { margin-bottom: .4em; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+    .editorial-guide .dojokun-item { transition: none; }
+    .editorial-guide .dojokun-item:hover { transform: none; }
+}
 .editorial-guide__grades { margin-block: 1.5rem; text-align: center; }
 .editorial-guide__grades img { max-width: 100%; height: auto; }
 .editorial-guide__benefits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; margin-block: 1.5rem; }

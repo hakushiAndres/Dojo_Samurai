@@ -1030,7 +1030,7 @@ ${JSON.stringify(graphSchema, null, 4)}
                     </div>
 
                     <!-- Section 6: Dojo Kun -->
-                    <h2>
+                    <h2 id="dojo-kun">
                         5. El Dojo Kun: Filosofía y Código Marcial
                     </h2>
                     <p>
@@ -1041,35 +1041,40 @@ ${JSON.stringify(graphSchema, null, 4)}
                         <div class="dojokun-item">
                             <span>1</span>
                             <div>
-                                <p>Intentar perfeccionar el carácter (一、人格完成に努むること)</p>
+                                <p lang="ja">一、人格完成に努めること</p>
+                                <p class="dojokun-translation">Intentar perfeccionar el carácter</p>
                                 <p>El objetivo final del Karate-Do no reside en la victoria física, sino en el cultivo del honor, la madurez emocional y la integridad personal.</p>
                             </div>
                         </div>
                         <div class="dojokun-item">
                             <span>2</span>
                             <div>
-                                <p>Ser sincero y leal (一、誠の道を守ること)</p>
+                                <p lang="ja">一、誠の道を守ること</p>
+                                <p class="dojokun-translation">Ser sincero y leal</p>
                                 <p>Actuar con honestidad en la palabra y el compromiso técnico, manteniendo la lealtad hacia la enseñanza, los compañeros y la verdad.</p>
                             </div>
                         </div>
                         <div class="dojokun-item">
                             <span>3</span>
                             <div>
-                                <p>Cultivar el espíritu del esfuerzo (一、努力の精神を養うこと)</p>
+                                <p lang="ja">一、努力の精神を養うこと</p>
+                                <p class="dojokun-translation">Cultivar el espíritu del esfuerzo</p>
                                 <p>Perseverar ante las dificultades físicas y mentales con constancia, dedicación y voluntad inquebrantable (<em>Persistencia / Doryoku</em>).</p>
                             </div>
                         </div>
                         <div class="dojokun-item">
                             <span>4</span>
                             <div>
-                                <p>Respetar a los demás (一、礼儀を重んずること)</p>
+                                <p lang="ja">一、礼儀を重んずること</p>
+                                <p class="dojokun-translation">Respetar a los demás</p>
                                 <p>Demostrar cortesía sincera, amabilidad y respeto irrestricto hacia los instructores, compañeros y la sociedad en general.</p>
                             </div>
                         </div>
                         <div class="dojokun-item">
                             <span>5</span>
                             <div>
-                                <p>Desarrollar el autocontrol (一、血気の勇を戒むること)</p>
+                                <p lang="ja">一、血気の勇を戒めること</p>
+                                <p class="dojokun-translation">Desarrollar el autocontrol</p>
                                 <p>Refrenar los impulsos de violencia e impulsividad irreflexiva, encauzando la fuerza propia con serenidad y responsabilidad moral.</p>
                             </div>
                         </div>

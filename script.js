@@ -307,29 +307,38 @@ document.addEventListener('DOMContentLoaded', () => {
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     };
 
-    // Dynamic Form Validation Function
+    // Field-level validation. The submit button stays enabled so visitors always
+    // get an explanation of what is missing instead of a silent grey button.
+    let contactShowErrors = false;
+    if (contactForm) contactForm.noValidate = true; // custom messages replace browser bubbles when JS runs
+
+    const contactFieldChecks = () => [
+        [nameInput, nameInput && nameInput.value.trim().length >= 2, 'Escribe tu nombre (al menos 2 letras).'],
+        [emailInput, emailInput && isValidEmail(emailInput.value.trim()), 'Escribe un correo válido, por ejemplo nombre@correo.cl.'],
+        [phoneInput, phoneInput && phoneInput.value.trim().length >= 8 && phoneInput.validity.valid, 'Escribe un teléfono de 8 a 15 dígitos, por ejemplo +56 9 1234 5678.'],
+        [messageInput, messageInput && messageInput.value.trim().length > 0 && messageInput.value.trim().length <= 500, 'Cuéntanos brevemente tu consulta.']
+    ];
+
+    const setFieldError = (input, message) => {
+        const error = document.getElementById(`${input.id}-error`);
+        if (message) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+        if (!error) return;
+        error.textContent = message || '';
+        error.hidden = !message;
+    };
+
     const validateForm = () => {
         if (!nameInput || !emailInput || !phoneInput || !messageInput || !submitBtn) return false;
-
-        const nameVal = nameInput.value.trim();
-        const emailVal = emailInput.value.trim();
-        const phoneVal = phoneInput.value.trim();
-        const messageVal = messageInput.value.trim();
-
-        const isNameValid = nameVal.length >= 2;
-        const isEmailValid = isValidEmail(emailVal);
-        const isPhoneValid = phoneVal.length >= 8 && phoneInput.validity.valid;
-        const isMessageValid = messageVal.length > 0 && messageVal.length <= 500;
-
-        const isFormValid = isNameValid && isEmailValid && isPhoneValid && isMessageValid;
-
-        if (isFormValid && !isContactSubmitting) {
-            submitBtn.removeAttribute('disabled');
-        } else {
-            submitBtn.setAttribute('disabled', 'true');
+        let firstInvalid = null;
+        for (const [input, isValid, message] of contactFieldChecks()) {
+            if (!isValid && !firstInvalid) firstInvalid = input;
+            setFieldError(input, contactShowErrors && !isValid ? message : '');
         }
-
-        return isFormValid;
+        if (isContactSubmitting) submitBtn.setAttribute('disabled', 'true');
+        else submitBtn.removeAttribute('disabled');
+        contactForm.dataset.firstInvalid = firstInvalid ? firstInvalid.id : '';
+        return !firstInvalid;
     };
 
     // Live character counter & input validation listeners
@@ -381,8 +390,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             
+            contactShowErrors = true;
             if (!validateForm()) {
-                showContactMessage('Por favor completa todos los campos correctamente.', true);
+                showContactMessage('Revisa los campos marcados para poder enviar tu solicitud.', true);
+                document.getElementById(contactForm.dataset.firstInvalid)?.focus();
                 return;
             }
 
@@ -436,6 +447,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 contactForm.reset();
+                contactShowErrors = false;
                 if (charCountSpan) charCountSpan.textContent = '0';
                 showContactMessage('¡Gracias! Tu mensaje ha sido enviado exitosamente. Nos pondremos en contacto pronto.');
             })

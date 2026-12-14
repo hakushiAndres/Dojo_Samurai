@@ -2,3 +2,9 @@ node_modules/
 dist/
 .DS_Store
 *.log
+# Temporary files left by editors and tools when a write cannot be finalized
+*.tmp.[0-9]*
+sed[A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9]
+/zz-test.txt
+# Local preview configuration
+.claude/launch.json

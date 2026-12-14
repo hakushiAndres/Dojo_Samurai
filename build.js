@@ -69,6 +69,7 @@ const staticItems = [
     'script.js',
     'analytics-consent.js',
     'politica-de-privacidad.html',
+    '404.html',
     'robots.txt',
     'site.webmanifest',
     'favicon.ico',
@@ -493,6 +494,17 @@ listing = listing.replace(listingMarker, () => `<!-- NOTICIAS_INICIO -->\n${init
 // Content hashes keep a refreshed document from reusing an older JS renderer.
 listing = listing.replace('<!-- NOTICIAS_SCRIPTS -->',
     `<script defer src="/assets/js/news-listing.js?v=${contentHash('assets/js/news-listing.js')}"></script>`);
+// Describe the hub and its public news for search engines.
+const listingSchema = {
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Noticias y novedades de Dojo Samurai JKA Villa Alemana',
+    url: 'https://www.samuraijkavalemana.cl/noticias', inLanguage: 'es-CL',
+    isPartOf: { '@type': 'WebSite', name: 'Dojo Samurai JKA Villa Alemana', url: 'https://www.samuraijkavalemana.cl/' },
+    mainEntity: { '@type': 'ItemList', itemListElement: listingArticles.map((article, index) => ({
+        '@type': 'ListItem', position: index + 1, name: article.title,
+        url: `https://www.samuraijkavalemana.cl/noticias/${article.slug || article.id}/`
+    })) }
+};
+listing = listing.replace('</head>', () => `    <script type="application/ld+json">${editorialJson(listingSchema)}</script>\n</head>`);
 if (previewNews) listing = listing.replace('index, follow, max-image-preview:large', 'noindex, nofollow');
 fs.writeFileSync(listingPath, listing);
 
@@ -500,7 +512,7 @@ fs.writeFileSync(listingPath, listing);
 try {
     const sitemapUrls = [];
 
-    // 1. Home page URL (omitting lastmod as no explicit modification date field exists for Home)
+    // 1. Home page URL (lastmod is filled in once news and article dates are known)
     sitemapUrls.push(`  <url>\n    <loc>https://www.samuraijkavalemana.cl/</loc>\n  </url>`);
 
     const validArticles = [];
@@ -558,6 +570,17 @@ try {
         if (!fs.existsSync(articlePath)) throw new Error(`[Artículos] Falta la página generada: ${article.slug}`);
         sitemapUrls.push(`  <url>\n    <loc>${siteUrl}/articulos/${article.slug}/</loc>\n    <lastmod>${article.dateModified}</lastmod>\n  </url>`);
     }
+
+    // Home shows the latest news and articles, so its lastmod is the newest of
+    // those dates and the last commit that touched index.html (when git exists).
+    let homeCommitDate = null;
+    try {
+        homeCommitDate = require('child_process')
+            .execFileSync('git', ['log', '-1', '--format=%cs', '--', 'index.html'], { cwd: rootDir, stdio: ['ignore', 'pipe', 'ignore'] })
+            .toString().trim() || null;
+    } catch { /* No git history (e.g. a plain copy): fall back to content dates. */ }
+    const homeLastmod = [latestDate, editorialLastmod, homeCommitDate].filter(Boolean).sort().at(-1);
+    if (homeLastmod) sitemapUrls[0] = `  <url>\n    <loc>https://www.samuraijkavalemana.cl/</loc>\n    <lastmod>${homeLastmod}</lastmod>\n  </url>`;
 
     const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.join('\n')}\n</urlset>\n`;
     const sitemapDistPath = path.join(distDir, 'sitemap.xml');
@@ -837,7 +860,7 @@ function generateShotokanPillarHtml() {
                 "@id": "https://www.samuraijkavalemana.cl/karate-shotokan-jka/#webpage",
                 "url": fullUrl,
                 "name": "Karate-Do Shotokan JKA: Historia, Principios y Tradición | Dojo Samurai",
-                "description": "Descubre la historia, filosofía y técnica del Karate-Do Shotokan JKA. Conoce el legado de Gichin Funakoshi, el Dojo Kun y la formación en Dojo Samurai Villa Alemana.",
+                "description": "Historia, filosofía y técnica del Karate-Do Shotokan JKA: el legado de Gichin Funakoshi, el Dojo Kun y la formación en Dojo Samurai Villa Alemana.",
                 "isPartOf": {
                     "@type": "WebSite",
                     "@id": "https://www.samuraijkavalemana.cl/#website",
@@ -872,7 +895,7 @@ function generateShotokanPillarHtml() {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Karate Shotokan JKA: Historia y Principios | Dojo Samurai</title>
-    <meta name="description" content="Descubre la historia, filosofía y técnica del Karate-Do Shotokan JKA. Conoce el legado de Gichin Funakoshi, el Dojo Kun y la formación en Dojo Samurai Villa Alemana.">
+    <meta name="description" content="Historia, filosofía y técnica del Karate-Do Shotokan JKA: el legado de Gichin Funakoshi, el Dojo Kun y la formación en Dojo Samurai Villa Alemana.">
     <meta name="author" content="Dojo Samurai Villa Alemana">
     <meta name="robots" content="index, follow, max-image-preview:large">
 

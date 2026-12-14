@@ -203,6 +203,15 @@ button.home-button:disabled { background: var(--disabled-surface); border-color:
 .home-program__schedule { padding-top: 16px; margin-top: 3px; border-top: 1px solid var(--line); }
 .home-program__schedule dd { color: var(--ink); font-size: 1.125rem; font-weight: 600; margin-top: 4px; }
 
+.home-first-class { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); margin: 0; padding: 0; list-style: none; }
+.home-first-class__step { display: grid; align-content: start; gap: 10px; padding: clamp(18px, 2.4vw, 32px); background: var(--ivory); border-color: transparent; }
+.home-first-class__number { color: var(--martial); font-size: clamp(34px, 3.6vw, 48px); font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.home-first-class__step h3 { font-size: clamp(20px, 1.9vw, 24px); line-height: 1.2; }
+.home-first-class__step p { color: var(--muted); }
+.home-first-class__footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px var(--gutter); margin-top: clamp(24px, 3vw, 40px); padding-top: clamp(20px, 2.4vw, 28px); border-top: 1px solid var(--line); }
+.home-first-class__bring { display: grid; gap: 8px; }
+.home-first-class__bring h3 { font-size: 1.125rem; }
+.home-first-class__bring ul { display: grid; gap: 4px; margin: 0; padding-left: 1.1em; color: var(--muted); }
 .home-plans, .home-community { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
 .home-plan { padding: clamp(18px, 2.4vw, 32px); display: grid; align-content: start; gap: 14px; }
 .home-plan--featured { border-color: var(--ink); }
@@ -338,6 +347,8 @@ button.home-button:disabled { background: var(--disabled-surface); border-color:
 .home-contact__fields :is(input, textarea):focus-visible { outline-offset: 2px; }
 .home-contact__counter { margin-top: 6px; text-align: end; font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .home-contact__counter .limit-reached { color: #991b1b; font-weight: 700; }
+.home-contact__error { margin-top: 6px; color: #991b1b; font-size: .875rem; line-height: 1.4; }
+.home-contact__fields [aria-invalid="true"] { border-color: #991b1b; box-shadow: inset 3px 0 0 #991b1b; }
 .home-contact__actions { margin-top: 18px; gap: 10px 18px; }
 .home-contact__actions .home-button { min-height: 50px; padding: 10px 14px; }
 .home-contact__form .form-message:not(:empty) { color: #166534; border-color: #bbd5c2; background: #edf5ef; }
@@ -435,7 +446,7 @@ button.home-button:disabled { background: var(--disabled-surface); border-color:
     .home-editorial .home-marks > span { width: 42px; height: 40px; }
     .home-editorial .home-marks > span + span { width: 35px; height: 35px; }
     .home-section-head, .home-hero__layout, .home-program, .home-program--kids, .home-school,
-    .home-instructor, .home-plans, .home-community, .home-news-layout, .home-contact__layout,
+    .home-instructor, .home-plans, .home-first-class, .home-community, .home-news-layout, .home-contact__layout,
     .home-footer__layout { grid-template-columns: minmax(0, 1fr); }
     .home-section-head { align-items: start; gap: 14px; margin-bottom: 24px; padding-bottom: 18px; }
     .home-hero__content { gap: 16px; }

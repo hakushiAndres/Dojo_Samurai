@@ -162,7 +162,9 @@ test('generated Home and Shotokan guide preserve the approved programmes and sch
     assert.match(guide, /21:00 a 22:00 hrs\.[^<]+lunes y viernes/);
 
     const schema = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-    assert.equal(schema['@type'], 'SportsOrganization');
+    assert.deepEqual(schema['@type'], ['SportsActivityLocation', 'SportsOrganization']);
+    assert.equal(schema.address.addressLocality, 'Villa Alemana');
+    assert.deepEqual(schema.makesOffer.map(offer => offer.price), ['38000', '45000', '25000', '0']);
     assert.deepEqual(schema.openingHoursSpecification.map(({ dayOfWeek, opens, closes }) => [dayOfWeek, opens, closes]), [
         [['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map(day => `https://schema.org/${day}`), '21:00', '22:00'],
         ['https://schema.org/Saturday', '12:15', '13:15']

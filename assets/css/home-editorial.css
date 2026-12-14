@@ -225,8 +225,12 @@ button.home-button:disabled { background: var(--disabled-surface); border-color:
 .home-school { display: grid; grid-template-columns: repeat(2,minmax(0, 1fr)); align-items: center; gap: var(--gutter); }
 .home-school__photo { width: 100%; aspect-ratio: 3 / 2; }
 .home-principles { list-style: none; padding: 0; margin-top: 4px; border-top: 1px solid var(--ink-line); }
-.home-principles li { padding: 10px 0; border-bottom: 1px solid var(--ink-line); }
-.home-principles li::before { content: "一"; color: var(--martial-on-dark); margin-right: 12px; }
+.home-principles li { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--ink-line); }
+.home-principles__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.home-principles__ja { color: var(--paper); font-family: "Noto Sans JP", "Yu Gothic", "Meiryo", "Hiragino Sans", sans-serif; font-size: 1.0625rem; font-weight: 700; letter-spacing: .02em; }
+.home-principles__ja::first-letter { color: var(--martial-on-dark); }
+.home-principles__romaji { color: var(--detail); font-size: .8125rem; font-style: italic; }
+.home-principles__es { color: var(--ink-soft); }
 .home-school__links { display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: .9rem; }
 .home-school__details { grid-column: 1 / -1; border-top: 1px solid var(--ink-line); padding-top: 16px; }
 .home-school__details summary, .home-location summary { cursor: pointer; font-weight: 600; }

@@ -171,6 +171,14 @@ test('generated Home and Shotokan guide preserve the approved programmes and sch
     ]);
 });
 
+test('home Dojo Kun shows each precept in Japanese, romaji and Spanish', () => {
+    const home = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
+    const list = home.match(/<ul class="home-principles" id="dojokun"[^>]*>([\s\S]*?)<\/ul>/)?.[1];
+    const items = [...list.matchAll(/<li><span class="home-principles__line"><span class="home-principles__ja" lang="ja">([^<]+)<\/span><span class="home-principles__romaji" lang="ja-Latn">([^<]+)<\/span><\/span><span class="home-principles__es">([^<]+)<\/span><\/li>/g)];
+    assert.deepEqual(items.map(([, ja]) => ja), ['一、人格完成に努むること', '一、誠の道を守ること', '一、努力の精神を養うこと', '一、礼儀を重んずること', '一、血気の勇を戒むること']);
+    assert.ok(items.every(([, , romaji, es]) => romaji.startsWith('Hitotsu, ') && es.endsWith('.')));
+});
+
 test('generated Shotokan guide contains the five ordered Dojo Kun precepts with romanization and translation', () => {
     const guide = fs.readFileSync(path.join(root, 'dist/karate-shotokan-jka/index.html'), 'utf8');
     const cards = [...guide.matchAll(/<div class="dojokun-item">\s*<span>([1-5])<\/span>\s*<div>([\s\S]*?)<\/div>/g)];

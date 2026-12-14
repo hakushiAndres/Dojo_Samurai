@@ -1183,5 +1183,27 @@ ${JSON.stringify(graphSchema, null, 4)}
 </html>`;
 }
 
+// Version shared stylesheets and the main script by content so browsers never
+// keep a stale copy after a deploy (replaces hand-edited ?v= numbers).
+function withContentVersions(html) {
+    const shared = /(["'])((?:\.\.\/|\/)*)(styles\.css|script\.js|assets\/(?:css|fonts)\/[\w-]+\.css)(?:\?v=[^"']*)?\1/g;
+    return html.replace(shared, (match, quote, prefix, file) => `${quote}${prefix}${file}?v=${contentHash(file)}${quote}`);
+}
+
+function versionDistHtml(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const file = path.join(dir, entry.name);
+        if (entry.isDirectory()) versionDistHtml(file);
+        else if (entry.name.endsWith('.html')) {
+            const html = fs.readFileSync(file, 'utf8');
+            const versioned = withContentVersions(html);
+            if (versioned !== html) fs.writeFileSync(file, versioned, 'utf8');
+        }
+    }
+}
+
+versionDistHtml(distDir);
+console.log('✓ Versioned shared CSS and script references by content hash');
+
 console.log('✅ Static build complete! dist/index.html, article pages, and pillar page are ready.');
 

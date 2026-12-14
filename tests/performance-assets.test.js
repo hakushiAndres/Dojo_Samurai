@@ -21,7 +21,7 @@ test('the generated pages start consent directly after the heading and use local
         assert.equal(html.slice(html.indexOf('</header>', heading) + '</header>'.length).startsWith(script), true, file);
         assert.equal(html.split(script).length, 2, file);
         assert.ok(html.includes(`<link rel="preload" href="${consent}" as="script">`), file);
-        assert.match(html, /<link rel="stylesheet" href="\/assets\/fonts\/outfit(?:-home)?\.css">/);
+        assert.match(html, /<link rel="stylesheet" href="\/assets\/fonts\/outfit(?:-home)?\.css(?:\?v=[0-9a-f]{12})?">/);
         assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
         assert.equal((html.match(/as="font"/g) || []).length, Number(primaryPages.includes(file)), file);
     }

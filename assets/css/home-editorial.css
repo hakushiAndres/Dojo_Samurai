@@ -152,15 +152,20 @@ button.home-button:disabled { background: var(--disabled-surface); border-color:
     justify-content: space-between;
     gap: clamp(14px, 1.6vw, 24px);
 }
-.home-brand, .home-marks { display: inline-flex; align-items: center; gap: 10px; }
+.home-brand { display: inline-flex; align-items: center; gap: 12px; }
 .home-brand { color: var(--paper); line-height: 1.12; text-decoration: none; }
 .home-brand strong, .home-brand small { display: block; }
 .home-brand strong { color: var(--paper); font-size: 1rem; font-weight: 600; }
 .home-brand small { color: var(--ink-soft); margin-top: 5px; font-size: .66rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
-.home-marks { flex: none; gap: 7px; }
-.home-marks > span { width: 53px; height: 48px; padding: 3px; border-radius: 4px; background: var(--paper); }
-.home-marks > span + span { width: 44px; height: 44px; border-radius: 50%; padding: 4px; }
-.home-marks img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.home-enso { flex: none; display: block; width: 46px; height: 46px; color: var(--martial-on-dark); color: color-mix(in srgb, var(--martial) 82%, var(--paper)); }
+.home-enso text { fill: var(--paper); font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", "Noto Sans JP", "Yu Gothic", serif; font-size: 21px; font-weight: 700; }
+.home-header__end { display: flex; flex: none; align-items: center; gap: clamp(12px, 1.4vw, 18px); }
+.home-header__jka { display: flex; flex: none; align-items: center; padding-left: clamp(12px, 1.4vw, 18px); border-left: 1px solid var(--ink-line); border-radius: 0; }
+.home-header__jka img { display: block; width: 34px; height: 34px; }
+.home-header__jka:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
+.home-affiliation { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); font-size: .875rem; font-weight: 600; }
+.home-affiliation img { flex: none; width: 28px; height: 28px; }
+.home-affiliation--footer { margin-top: 14px; color: var(--ink-soft); }
 .home-editorial .home-header .nav-links { align-items: center; gap: clamp(12px, 1.7vw, 24px); padding: 0; }
 .home-editorial .home-header .nav-links a { font-size: .875rem; color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
 .home-editorial .home-header .nav-links a:hover { color: var(--paper); }
@@ -447,8 +452,8 @@ button.home-button:disabled { background: var(--disabled-surface); border-color:
     .home-editorial .home-header .nav-links a { display: block; padding: 12px 4px; }
 }
 @media (max-width: 767px) {
-    .home-editorial .home-marks > span { width: 42px; height: 40px; }
-    .home-editorial .home-marks > span + span { width: 35px; height: 35px; }
+    .home-editorial .home-header .home-enso { width: 40px; height: 40px; }
+    .home-header__jka img { width: 28px; height: 28px; }
     .home-section-head, .home-hero__layout, .home-program, .home-program--kids, .home-school,
     .home-instructor, .home-plans, .home-first-class, .home-community, .home-news-layout, .home-contact__layout,
     .home-footer__layout { grid-template-columns: minmax(0, 1fr); }

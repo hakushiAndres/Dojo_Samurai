@@ -1,97 +1,336 @@
 {
-  "source": "Programa de exámenes de grado de la Federación Deportiva Nacional Karate JKA-Chile",
+  "source": "Programa de exámenes de grado de la Federación Deportiva Nacional Karate JKA-Chile (vigente desde el 1 de abril de 2022)",
   "kata": {
-    "taikyoku-shodan": { "name": "Taikyoku Shodan", "ja": "太極初段", "video": "87AP2ChcgVM" },
-    "heian-shodan": { "name": "Heian Shodan", "ja": "平安初段", "video": "c9a9jfl2xlU" },
-    "heian-nidan": { "name": "Heian Nidan", "ja": "平安二段", "video": "Q7f8tM-t1VU" },
-    "heian-sandan": { "name": "Heian Sandan", "ja": "平安三段", "video": "_qjhN8tlftU" },
-    "heian-yondan": { "name": "Heian Yondan", "ja": "平安四段", "video": "sBbV0TvxHkk" },
-    "heian-godan": { "name": "Heian Godan", "ja": "平安五段", "video": "ZE25YGWrmUc" },
-    "tekki-shodan": { "name": "Tekki Shodan", "ja": "鉄騎初段", "video": "PbyFqSt6Dh4" },
-    "bassai-dai": { "name": "Bassai Dai", "ja": "抜塞大", "video": "gdg4plI2WZE" },
-    "kanku-dai": { "name": "Kanku Dai", "ja": "観空大", "video": "p6pEyTYhuBg" },
-    "enpi": { "name": "Enpi", "ja": "燕飛", "video": "UPlCzvQFE9g" },
-    "jion": { "name": "Jion", "ja": "慈恩", "video": "vQ9I0RUjWWI" }
+    "taikyoku-shodan": {
+      "name": "Taikyoku Shodan",
+      "ja": "太極初段",
+      "video": "87AP2ChcgVM"
+    },
+    "heian-shodan": {
+      "name": "Heian Shodan",
+      "ja": "平安初段",
+      "video": "c9a9jfl2xlU"
+    },
+    "heian-nidan": {
+      "name": "Heian Nidan",
+      "ja": "平安二段",
+      "video": "Q7f8tM-t1VU"
+    },
+    "heian-sandan": {
+      "name": "Heian Sandan",
+      "ja": "平安三段",
+      "video": "_qjhN8tlftU"
+    },
+    "heian-yondan": {
+      "name": "Heian Yondan",
+      "ja": "平安四段",
+      "video": "sBbV0TvxHkk"
+    },
+    "heian-godan": {
+      "name": "Heian Godan",
+      "ja": "平安五段",
+      "video": "ZE25YGWrmUc"
+    },
+    "tekki-shodan": {
+      "name": "Tekki Shodan",
+      "ja": "鉄騎初段",
+      "video": "PbyFqSt6Dh4"
+    },
+    "bassai-dai": {
+      "name": "Bassai Dai",
+      "ja": "抜塞大",
+      "video": "gdg4plI2WZE"
+    },
+    "kanku-dai": {
+      "name": "Kanku Dai",
+      "ja": "観空大",
+      "video": "p6pEyTYhuBg"
+    },
+    "enpi": {
+      "name": "Enpi",
+      "ja": "燕飛",
+      "video": "UPlCzvQFE9g"
+    },
+    "jion": {
+      "name": "Jion",
+      "ja": "慈恩",
+      "video": "vQ9I0RUjWWI"
+    }
   },
   "grades": [
     {
-      "id": "10-kyu", "name": "10.º Kyu", "belt": "Blanco", "color": "#f7f5f0",
+      "id": "10-kyu",
+      "name": "10.º Kyu",
+      "belt": "Blanco",
+      "color": "#f7f5f0",
       "kihonIntro": "Fundamentos en el lugar, desde hachiji dachi.",
-      "kihon": ["Chūdan choku zuki", "Jōdan age uke", "Chūdan soto uke", "Mae geri (heisoku dachi · gedan kakiwake)"],
+      "kihon": [
+        "Chūdan choku zuki",
+        "Jōdan age uke",
+        "Chūdan soto uke",
+        "Mae geri (heisoku dachi · gedan kakiwake)"
+      ],
       "kihonNote": "Al comando (gorei), desde el lado derecho, por turno para cada técnica.",
-      "kata": [], "kumite": null
+      "kata": [],
+      "kumite": null
     },
     {
-      "id": "9-kyu", "name": "9.º Kyu", "belt": "Blanco con franja amarilla", "color": "#f7f5f0", "stripe": "#e9b824",
+      "id": "9-kyu",
+      "name": "9.º Kyu",
+      "belt": "Blanco con franja amarilla",
+      "color": "#f7f5f0",
+      "stripe": "#e9b824",
       "kihonIntro": "En el lugar: de shizen tai a zenkutsu dachi y regreso a shizen tai.",
-      "kihon": ["Chūdan jun zuki", "Jōdan age uke", "Chūdan soto uke", "Kōkutsu shutō uke", "Mae geri (heisoku dachi · gedan kakiwake)"],
+      "kihon": [
+        "Chūdan jun zuki",
+        "Jōdan age uke",
+        "Chūdan soto uke",
+        "Kōkutsu shutō uke",
+        "Mae geri (heisoku dachi · gedan kakiwake)"
+      ],
       "kihonNote": "Al comando (gorei), desde el lado derecho, dos acciones por turno para cada técnica.",
-      "kata": [], "kumite": null
+      "kata": [],
+      "kumite": null
     },
     {
-      "id": "8-kyu", "name": "8.º Kyu", "belt": "Amarillo", "color": "#e9b824",
+      "id": "8-kyu",
+      "name": "8.º Kyu",
+      "belt": "Amarillo",
+      "color": "#e9b824",
       "kihonIntro": "Idō kihon: técnicas básicas en desplazamiento.",
-      "kihon": ["Chūdan jun zuki (avanza)", "Jōdan age uke (avanza)", "Chūdan soto uke (avanza)", "Gedan barai (avanza)", "Kōkutsu shutō uke (avanza)", "Mae geri, gedan kakiwake (avanza)"],
-      "kata": ["taikyoku-shodan"],
+      "kihon": [
+        "Chūdan jun zuki (avanza)",
+        "Jōdan age uke (avanza)",
+        "Chūdan soto uke (avanza)",
+        "Gedan barai (avanza)",
+        "Kōkutsu shutō uke (avanza)",
+        "Mae geri, gedan kakiwake (avanza)"
+      ],
+      "kata": [
+        "taikyoku-shodan"
+      ],
       "kumite": "Gohon kumite: jōdan jun zuki y chūdan jun zuki."
     },
     {
-      "id": "7-kyu", "name": "7.º Kyu", "belt": "Naranjo", "color": "#e2702a",
+      "id": "7-kyu",
+      "name": "7.º Kyu",
+      "belt": "Naranjo",
+      "color": "#e2702a",
       "kihonIntro": "Idō kihon: técnicas básicas en desplazamiento.",
-      "kihon": ["Chūdan jun zuki (avanza)", "Jōdan age uke (retrocede)", "Chūdan soto uke (avanza)", "Chūdan uchi uke (retrocede)", "Kōkutsu shutō uke (avanza)", "Mae geri, gedan kakiwake (avanza)", "Yoko geri keage (heisoku dachi, alternando derecha e izquierda)", "Yoko geri kekomi (heisoku dachi, alternando derecha e izquierda)"],
-      "kata": ["heian-shodan"],
+      "kihon": [
+        "Chūdan jun zuki (avanza)",
+        "Jōdan age uke (retrocede)",
+        "Chūdan soto uke (avanza)",
+        "Chūdan uchi uke (retrocede)",
+        "Kōkutsu shutō uke (avanza)",
+        "Mae geri, gedan kakiwake (avanza)",
+        "Yoko geri keage (heisoku dachi, alternando derecha e izquierda)",
+        "Yoko geri kekomi (heisoku dachi, alternando derecha e izquierda)"
+      ],
+      "kata": [
+        "heian-shodan"
+      ],
       "kumite": "Gohon kumite: jōdan jun zuki y chūdan jun zuki."
     },
     {
-      "id": "6-kyu", "name": "6.º Kyu", "belt": "Verde", "color": "#2f8a4c",
+      "id": "6-kyu",
+      "name": "6.º Kyu",
+      "belt": "Verde",
+      "color": "#2f8a4c",
       "kihonIntro": "Idō kihon: técnicas básicas en desplazamiento.",
-      "kihon": ["Chūdan jun zuki (avanza)", "Jōdan age uke (retrocede)", "Chūdan soto uke (avanza)", "Chūdan uchi uke (retrocede)", "Kōkutsu shutō uke (avanza)", "Mae geri, gedan kakiwake (avanza)", "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)", "Yoko geri kekomi (kiba dachi, derecha e izquierda, avanza)"],
-      "kata": ["heian-nidan"],
+      "kihon": [
+        "Chūdan jun zuki (avanza)",
+        "Jōdan age uke (retrocede)",
+        "Chūdan soto uke (avanza)",
+        "Chūdan uchi uke (retrocede)",
+        "Kōkutsu shutō uke (avanza)",
+        "Mae geri, gedan kakiwake (avanza)",
+        "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)",
+        "Yoko geri kekomi (kiba dachi, derecha e izquierda, avanza)"
+      ],
+      "kata": [
+        "heian-nidan"
+      ],
       "kumite": "Kihon ippon kumite: jōdan jun zuki y chūdan jun zuki, por derecha e izquierda."
     },
     {
-      "id": "5-kyu", "name": "5.º Kyu", "belt": "Azul", "color": "#2a5fae",
+      "id": "5-kyu",
+      "name": "5.º Kyu",
+      "belt": "Azul",
+      "color": "#2a5fae",
       "kihonIntro": "Idō kihon: técnicas básicas en desplazamiento.",
-      "kihon": ["Chūdan jun zuki (avanza)", "Jōdan age uke, gyaku zuki (retrocede)", "Chūdan soto uke, gyaku zuki (avanza)", "Chūdan uchi uke, gyaku zuki (retrocede)", "Kōkutsu shutō uke (avanza)", "Mae geri, gedan kakiwake (avanza)", "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)", "Yoko geri kekomi (kiba dachi, derecha e izquierda, avanza)"],
-      "kata": ["heian-sandan"],
+      "kihon": [
+        "Chūdan jun zuki (avanza)",
+        "Jōdan age uke, gyaku zuki (retrocede)",
+        "Chūdan soto uke, gyaku zuki (avanza)",
+        "Chūdan uchi uke, gyaku zuki (retrocede)",
+        "Kōkutsu shutō uke (avanza)",
+        "Mae geri, gedan kakiwake (avanza)",
+        "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)",
+        "Yoko geri kekomi (kiba dachi, derecha e izquierda, avanza)"
+      ],
+      "kata": [
+        "heian-sandan"
+      ],
       "kumite": "Kihon ippon kumite: jōdan jun zuki, chūdan jun zuki y chūdan mae geri (gedan kakiwake), por derecha e izquierda."
     },
     {
-      "id": "4-kyu", "name": "4.º Kyu", "belt": "Violeta", "color": "#71489f",
+      "id": "4-kyu",
+      "name": "4.º Kyu",
+      "belt": "Violeta",
+      "color": "#71489f",
       "kihonIntro": "Idō kihon: técnicas básicas en desplazamiento.",
-      "kihon": ["Chūdan jun zuki (avanza)", "Sanbon ren zuki (avanza)", "Jōdan age uke, gyaku zuki (retrocede)", "Chūdan soto uke, gyaku zuki (avanza)", "Chūdan uchi uke, gyaku zuki (retrocede)", "Kōkutsu shutō uke, zenkutsu nukite (avanza)", "Mae geri, gedan kakiwake (avanza)", "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)", "Yoko geri kekomi (zenkutsu dachi, avanza)"],
-      "kata": ["heian-yondan"],
+      "kihon": [
+        "Chūdan jun zuki (avanza)",
+        "Sanbon ren zuki (avanza)",
+        "Jōdan age uke, gyaku zuki (retrocede)",
+        "Chūdan soto uke, gyaku zuki (avanza)",
+        "Chūdan uchi uke, gyaku zuki (retrocede)",
+        "Kōkutsu shutō uke, zenkutsu nukite (avanza)",
+        "Mae geri, gedan kakiwake (avanza)",
+        "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)",
+        "Yoko geri kekomi (zenkutsu dachi, avanza)"
+      ],
+      "kata": [
+        "heian-yondan"
+      ],
       "kumite": "Kihon ippon kumite: jōdan jun zuki, chūdan jun zuki, chūdan mae geri (gedan kakiwake) y chūdan yoko geri kekomi, por derecha e izquierda."
     },
     {
-      "id": "3-kyu", "name": "3.º Kyu", "belt": "Café", "color": "#6e4326",
+      "id": "3-kyu",
+      "name": "3.º Kyu",
+      "belt": "Café",
+      "color": "#6e4326",
       "kihonIntro": "Idō kihon: técnicas básicas en desplazamiento.",
-      "kihon": ["Chūdan jun zuki (avanza)", "Sanbon ren zuki (avanza)", "Jōdan age uke, gyaku zuki (avanza)", "Chūdan soto uke, gyaku zuki (retrocede)", "Chūdan uchi uke, gyaku zuki (en kōkutsu dachi, avanza)", "Kōkutsu shutō uke, zenkutsu nukite (retrocede)", "Mae geri, gedan kakiwake (avanza)", "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)", "Yoko geri kekomi (zenkutsu dachi, avanza)"],
-      "kata": ["heian-godan"],
+      "kihon": [
+        "Chūdan jun zuki (avanza)",
+        "Sanbon ren zuki (avanza)",
+        "Jōdan age uke, gyaku zuki (avanza)",
+        "Chūdan soto uke, gyaku zuki (retrocede)",
+        "Chūdan uchi uke, gyaku zuki (en kōkutsu dachi, avanza)",
+        "Kōkutsu shutō uke, zenkutsu nukite (retrocede)",
+        "Mae geri, gedan kakiwake (avanza)",
+        "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)",
+        "Yoko geri kekomi (zenkutsu dachi, avanza)"
+      ],
+      "kata": [
+        "heian-godan"
+      ],
       "kumite": "Jiyū ippon kumite: jōdan jun zuki, chūdan jun zuki y chūdan mae geri, por derecha e izquierda."
     },
     {
-      "id": "2-kyu", "name": "2.º Kyu", "belt": "Café", "color": "#6e4326",
+      "id": "2-kyu",
+      "name": "2.º Kyu",
+      "belt": "Café",
+      "color": "#6e4326",
       "kihonIntro": "Idō kihon: técnicas básicas en desplazamiento.",
-      "kihon": ["Jōdan jun zuki, chūdan gyaku zuki (avanza)", "Jōdan age uke, gyaku zuki (retrocede)", "Chūdan soto uke, gyaku zuki (avanza)", "Chūdan uchi uke, gyaku zuki (retrocede)", "Kōkutsu shutō uke, zenkutsu nukite (avanza)", "Mae geri, gedan kakiwake (avanza)", "Mawashi geri (avanza)", "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)", "Yoko geri kekomi (zenkutsu dachi, avanza)"],
-      "kata": ["tekki-shodan"],
+      "kihon": [
+        "Jōdan jun zuki, chūdan gyaku zuki (avanza)",
+        "Jōdan age uke, gyaku zuki (retrocede)",
+        "Chūdan soto uke, gyaku zuki (avanza)",
+        "Chūdan uchi uke, gyaku zuki (retrocede)",
+        "Kōkutsu shutō uke, zenkutsu nukite (avanza)",
+        "Mae geri, gedan kakiwake (avanza)",
+        "Mawashi geri (avanza)",
+        "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)",
+        "Yoko geri kekomi (zenkutsu dachi, avanza)"
+      ],
+      "kata": [
+        "tekki-shodan"
+      ],
       "kumite": "Jiyū ippon kumite: jōdan jun zuki, chūdan jun zuki, chūdan mae geri, chūdan yoko geri kekomi y mawashi geri, por derecha e izquierda. Se informa si el mawashi geri será jōdan o chūdan."
     },
     {
-      "id": "1-kyu", "name": "1.º Kyu", "belt": "Café", "color": "#6e4326",
+      "id": "1-kyu",
+      "name": "1.º Kyu",
+      "belt": "Café",
+      "color": "#6e4326",
       "kihonIntro": "Idō kihon: técnicas básicas en desplazamiento.",
-      "kihon": ["Jōdan jun zuki, chūdan gyaku zuki (avanza)", "Jōdan age uke, gyaku zuki (retrocede)", "Chūdan soto uke, yoko enpi (de zenkutsu dachi a kiba dachi, avanza)", "Chūdan uchi uke, gyaku zuki (retrocede)", "Kōkutsu shutō uke, zenkutsu nukite (avanza)", "Mae geri (en el lugar y avanzando)", "Mawashi geri (avanza)", "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)", "Yoko geri kekomi (zenkutsu dachi, avanza)"],
-      "kata": ["bassai-dai"],
+      "kihon": [
+        "Jōdan jun zuki, chūdan gyaku zuki (avanza)",
+        "Jōdan age uke, gyaku zuki (retrocede)",
+        "Chūdan soto uke, yoko enpi (de zenkutsu dachi a kiba dachi, avanza)",
+        "Chūdan uchi uke, gyaku zuki (retrocede)",
+        "Kōkutsu shutō uke, zenkutsu nukite (avanza)",
+        "Mae geri (en el lugar y avanzando)",
+        "Mawashi geri (avanza)",
+        "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)",
+        "Yoko geri kekomi (zenkutsu dachi, avanza)"
+      ],
+      "kata": [
+        "bassai-dai"
+      ],
       "kumite": "Jiyū ippon kumite: jōdan jun zuki, chūdan jun zuki, chūdan mae geri, chūdan yoko geri kekomi y mawashi geri, por derecha e izquierda. Se informa si el mawashi geri será jōdan o chūdan."
     },
     {
-      "id": "1-dan", "name": "1.º Dan", "belt": "Negro", "color": "#15181c",
+      "id": "1-dan",
+      "name": "1.º Dan",
+      "belt": "Negro",
+      "color": "#15181c",
       "kihonIntro": "Idō kihon: técnicas básicas en desplazamiento.",
-      "kihon": ["Sanbon ren zuki (avanza)", "Jōdan age uke, gyaku zuki (retrocede)", "Chūdan soto uke, yoko enpi, yoko uraken uchi, gyaku zuki (de zenkutsu dachi a kiba dachi y de vuelta a zenkutsu dachi, avanza)", "Chūdan uchi uke, kizami zuki, gyaku zuki (de kōkutsu dachi a zenkutsu dachi, retrocede)", "Kōkutsu shutō uke, zenkutsu nukite (avanza)", "Mae geri (en el lugar y avanzando)", "Mawashi geri (avanza)", "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)", "Yoko geri kekomi (zenkutsu dachi)"],
+      "kihon": [
+        "Sanbon ren zuki (avanza)",
+        "Jōdan age uke, gyaku zuki (retrocede)",
+        "Chūdan soto uke, yoko enpi, yoko uraken uchi, gyaku zuki (de zenkutsu dachi a kiba dachi y de vuelta a zenkutsu dachi, avanza)",
+        "Chūdan uchi uke, kizami zuki, gyaku zuki (de kōkutsu dachi a zenkutsu dachi, retrocede)",
+        "Kōkutsu shutō uke, zenkutsu nukite (avanza)",
+        "Mae geri (en el lugar y avanzando)",
+        "Mawashi geri (avanza)",
+        "Yoko geri keage (kiba dachi, derecha e izquierda, avanza)",
+        "Yoko geri kekomi (zenkutsu dachi)"
+      ],
       "kihonNote": "Se informa si el mawashi geri será jōdan o chūdan.",
-      "kata": ["bassai-dai", "kanku-dai", "enpi", "jion"],
+      "kata": [
+        "bassai-dai",
+        "kanku-dai",
+        "enpi",
+        "jion"
+      ],
       "kataChoice": true,
       "kumite": "Jiyū ippon kumite: jōdan jun zuki, chūdan jun zuki, chūdan mae geri, chūdan yoko geri kekomi y jōdan mawashi geri, por derecha e izquierda."
+    },
+    {
+      "id": "2-dan",
+      "name": "2.º Dan",
+      "belt": "Negro",
+      "color": "#15181c",
+      "note": "Desde 1.º Dan, para postular a un grado superior hay que haber participado en los seminarios o cursos nacionales de JKA Chile y en al menos un seminario internacional en Chile durante el año previo al examen. Postulantes de 60 años o más pueden rendir el kumite como jiyū kumite o como jiyū ippon kumite.",
+      "kihonIntro": "Idō kihon: técnicas básicas en desplazamiento.",
+      "kihon": [
+        "Chūdan jun zuki (avanza)",
+        "Jōdan jun zuki, chūdan gyaku zuki (avanza)",
+        "Sanbon ren zuki (avanza)",
+        "Age uke, soto uke, gyaku zuki (soto uke con el mismo brazo, retrocede)",
+        "Uchi uke, kizami zuki, gyaku zuki (de kōkutsu dachi a zenkutsu dachi, avanza)",
+        "Kōkutsu shutō uke, zenkutsu nukite (retrocede)",
+        "Mae geri (en el lugar y avanzando)",
+        "Yoko geri keage, yoko geri kekomi (kiba dachi, pies alternos)",
+        "Yoko geri kekomi (zenkutsu dachi)",
+        "Mawashi geri, yoko uraken uchi, chūdan gyaku zuki (avanza)"
+      ],
+      "kata": [],
+      "kataText": "Tokui kata: el kata favorito del postulante.",
+      "kumite": "Jiyū kumite."
+    },
+    {
+      "id": "3-dan",
+      "name": "3.º Dan",
+      "belt": "Negro",
+      "color": "#15181c",
+      "note": "Desde 1.º Dan, para postular a un grado superior hay que haber participado en los seminarios o cursos nacionales de JKA Chile y en al menos un seminario internacional en Chile durante el año previo al examen. Postulantes de 60 años o más pueden rendir el kumite como jiyū kumite o como jiyū ippon kumite.",
+      "kihonIntro": "Idō kihon desde jiyū kamae (guardia libre).",
+      "kihon": [
+        "Kizami zuki, jōdan jun zuki, chūdan gyaku zuki (avanza)",
+        "Age uke, soto uke, gyaku zuki (soto uke con el mismo brazo, retrocede)",
+        "Uchi uke, kizami zuki, gyaku zuki (de kōkutsu dachi a zenkutsu dachi, avanza)",
+        "Kōkutsu shutō uke, kizami mae geri, zenkutsu nukite (retrocede)",
+        "Mae geri · gyaku zuki, yoko geri kekomi · gyaku zuki, mawashi geri · gyaku zuki (avanza)",
+        "Ushiro geri (avanza)",
+        "Mae geri, yoko geri kekomi, ushiro geri (zenkutsu dachi, con el mismo pie, derecha e izquierda)"
+      ],
+      "kata": [],
+      "kataText": "Tokui kata: el kata favorito del postulante, con una ronda de preguntas y respuestas.",
+      "kumite": "Jiyū kumite."
     }
   ]
 }

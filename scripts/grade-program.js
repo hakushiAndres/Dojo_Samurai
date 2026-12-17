@@ -30,6 +30,7 @@ function validateProgram(program) {
         for (const key of ['name', 'belt', 'color', 'kihonIntro']) if (!grade[key]) fail(`${grade.id} no tiene ${key}.`);
         if (!/^#[0-9a-f]{6}$/i.test(grade.color) || (grade.stripe && !/^#[0-9a-f]{6}$/i.test(grade.stripe))) fail(`${grade.id} tiene un color inválido.`);
         if (!Array.isArray(grade.kihon) || grade.kihon.length === 0) fail(`${grade.id} no tiene kihon.`);
+        if (grade.kataText && grade.kata?.length) fail(`${grade.id} define kata y kataText a la vez.`);
         for (const kata of grade.kata || []) {
             const ref = program.kata?.[kata];
             if (!ref) fail(`${grade.id} usa un kata desconocido: ${kata}`);
@@ -57,6 +58,7 @@ function renderKihon(grade, previous) {
 }
 
 function renderKata(grade, program) {
+    if (grade.kataText) return `<p>${escapeHtml(grade.kataText)}</p>`;
     if (!grade.kata?.length) return '<p class="grade-col__empty">El programa no exige kata para este grado.</p>';
     const cards = grade.kata.map(id => {
         const kata = program.kata[id];
@@ -98,7 +100,7 @@ function renderGrade(grade, previous, program) {
                         <h3>Kumite <span lang="ja">組手</span></h3>
                         ${grade.kumite ? `<p>${escapeHtml(grade.kumite)}</p>` : '<p class="grade-col__empty">El programa no exige kumite para este grado.</p>'}
                     </div>
-                </div>
+                </div>${grade.note ? `\n                <p class="grade__note">${escapeHtml(grade.note)}</p>` : ''}
             </section>`;
 }
 
@@ -106,7 +108,7 @@ function renderGradeProgramPage(program) {
     validateProgram(program);
     const url = SITE + PAGE_PATH;
     const title = 'Programa de examen de grado Karate JKA | Dojo Samurai';
-    const description = 'Programa oficial de exámenes de grado de JKA Chile, de 10.º Kyu a 1.º Dan: kihon, kata y kumite por cinturón, para alumnos de Dojo Samurai Villa Alemana.';
+    const description = 'Programa oficial de exámenes de grado de JKA Chile, de 10.º Kyu a 3.º Dan: kihon, kata y kumite por cinturón, para alumnos de Dojo Samurai Villa Alemana.';
     const schema = {
         '@context': 'https://schema.org',
         '@graph': [
@@ -170,7 +172,7 @@ ${JSON.stringify(schema, null, 4)}
                 <nav class="editorial-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Programa de grados</span></nav>
                 <p class="home-label">Para alumnos · JKA Chile</p>
                 <h1>Programa de examen de grado</h1>
-                <p class="editorial-deck">Lo que se evalúa en cada examen, de 10.º Kyu a 1.º Dan, según el programa oficial de la Federación Deportiva Nacional Karate JKA-Chile.</p>
+                <p class="editorial-deck">Lo que se evalúa en cada examen, de 10.º Kyu a 3.º Dan, según el programa oficial de la Federación Deportiva Nacional Karate JKA-Chile.</p>
             </div>
         </header>
         <div class="grade-program">

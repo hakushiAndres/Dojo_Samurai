@@ -10,10 +10,10 @@ const root = path.resolve(__dirname, '..');
 const program = JSON.parse(fs.readFileSync(path.join(root, 'data/programa-grados.json'), 'utf8'));
 const page = fs.readFileSync(path.join(root, 'dist/programa-de-grados/index.html'), 'utf8');
 
-test('the syllabus covers 10.º Kyu to 1.º Dan in order and passes validation', () => {
+test('the syllabus covers 10.º Kyu to 3.º Dan in order and passes validation', () => {
     validateProgram(program);
     assert.deepEqual(program.grades.map(grade => grade.id),
-        ['10-kyu', '9-kyu', '8-kyu', '7-kyu', '6-kyu', '5-kyu', '4-kyu', '3-kyu', '2-kyu', '1-kyu', '1-dan']);
+        ['10-kyu', '9-kyu', '8-kyu', '7-kyu', '6-kyu', '5-kyu', '4-kyu', '3-kyu', '2-kyu', '1-kyu', '1-dan', '2-dan', '3-dan']);
     assert.throws(() => validateProgram({ ...program, grades: [...program.grades, program.grades[0]] }), /duplicado/);
     assert.throws(() => validateProgram({ ...program, grades: [{ ...program.grades[3], kata: ['no-existe'] }] }), /kata desconocido/);
 });
@@ -48,4 +48,14 @@ test('kata videos open YouTube in a new tab and the page is linked from the home
     const home = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
     assert.ok((home.match(/href="\/programa-de-grados\/"/g) || []).length >= 3);
     assert.match(fs.readFileSync(path.join(root, 'dist/sitemap.xml'), 'utf8'), /<loc>https:\/\/www\.samuraijkavalemana\.cl\/programa-de-grados\/<\/loc>/);
+});
+
+test('Dan grades above Shodan show the free-choice kata, jiyū kumite and the seminar requirement', () => {
+    for (const id of ['2-dan', '3-dan']) {
+        const section = page.match(new RegExp(`<section class="grade" id="${id}"[\\s\\S]*?</section>`))[0];
+        assert.match(section, /Tokui kata/);
+        assert.match(section, /Jiyū kumite\./);
+        assert.match(section, /<p class="grade__note">[^<]*seminario internacional/);
+    }
+    assert.throws(() => validateProgram({ ...program, grades: [{ ...program.grades[11], kata: ['jion'] }] }), /kata y kataText/);
 });

@@ -556,6 +556,9 @@ try {
         }
     });
 
+    // Grading syllabus for current students (/programa-de-grados/)
+    sitemapUrls.push(`  <url>\n    <loc>https://www.samuraijkavalemana.cl/programa-de-grados/</loc>\n    <lastmod>2026-12-17</lastmod>\n  </url>`);
+
     // 4. Educational Pillar Page URL (/karate-shotokan-jka/)
     sitemapUrls.push(`  <url>\n    <loc>https://www.samuraijkavalemana.cl/karate-shotokan-jka/</loc>\n    <lastmod>2026-08-14</lastmod>\n  </url>`);
 
@@ -588,6 +591,16 @@ try {
     console.log(`✓ Generated dynamic sitemap -> dist/sitemap.xml (${sitemapUrls.length} URLs)`);
 } catch (err) {
     throw new Error(`Error generating dynamic sitemap.xml: ${err.message}`);
+}
+
+// Grading syllabus page, generated from the official JKA Chile programme data.
+{
+    const { renderGradeProgramPage } = require('./scripts/grade-program');
+    const program = JSON.parse(fs.readFileSync(path.join(rootDir, 'data/programa-grados.json'), 'utf8'));
+    const gradesDir = path.join(distDir, 'programa-de-grados');
+    fs.mkdirSync(gradesDir, { recursive: true });
+    fs.writeFileSync(path.join(gradesDir, 'index.html'), withEarlyConsent(withInteriorLayout(renderGradeProgramPage(program))), 'utf-8');
+    console.log(`✓ Generated grading syllabus -> dist/programa-de-grados/index.html (${program.grades.length} grades)`);
 }
 
 // Generate static pillar page for Karate Shotokan JKA

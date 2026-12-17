@@ -13,7 +13,7 @@ const primaryPages = ['index.html', 'noticias.html', ...news.map(article => `not
 
 test('the generated pages start consent directly after the heading and use local Outfit subsets', () => {
     const consent = '/analytics-consent.js?v=1.3';
-    const pages = [...primaryPages, 'karate-shotokan-jka/index.html', 'articulos/index.html', 'politica-de-privacidad.html'];
+    const pages = [...primaryPages, 'karate-shotokan-jka/index.html', 'programa-de-grados/index.html', 'articulos/index.html', 'politica-de-privacidad.html'];
     for (const file of pages) {
         const html = read(file).toString();
         const heading = html.indexOf('<h1');

@@ -192,6 +192,7 @@ button.home-button:disabled { background: var(--disabled-surface); border-color:
 .home-hero__description { max-width: 55ch; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.55; text-wrap: pretty; }
 .home-hero__photo { width: 100%; aspect-ratio: 4 / 5; max-height: 620px; }
 .home-hero__photo img { object-position: center 22%; }
+
 .home-hero__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 24px; border-top: 1px solid var(--line); }
 .home-hero__facts dt, .home-instructor__facts dt, .home-program__schedule dt, .home-contact__info dt { font-weight: 600; font-size: .75rem; letter-spacing: .055em; text-transform: uppercase; color: var(--muted); }
 .home-hero__facts dd { color: var(--ink); font-size: .97rem; font-weight: 600; line-height: 1.4; margin-top: 4px; }
@@ -479,4 +480,86 @@ button.home-button:disabled { background: var(--disabled-surface); border-color:
 }
 @media (prefers-reduced-motion: reduce) {
     .home-editorial .home-button { transition: none; }
+}
+
+/* Cinema hero: the dojo's own clip fills the stage edge to edge. On wide screens the
+   title is burned into the footage (left third), so the HTML h1 stays for readers and
+   search engines but is only drawn on phones, where the vertical clip carries no title. */
+.home-hero--cinema { padding: 0; border-bottom: 1px solid var(--line); }
+.home-hero__stage {
+    position: relative; isolation: isolate; overflow: hidden;
+    height: clamp(520px, 56.25vw, calc(100svh - var(--nav-height)));
+    background: var(--ink); color: var(--paper);
+}
+.home-hero__poster, .home-hero__poster img, .home-hero__video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center;
+}
+.home-hero__video { display: block; opacity: 0; transition: opacity .9s ease; }
+.home-hero__stage.is-playing .home-hero__video { opacity: 1; }
+/* Ink veil rising from the base: lets the lower third read on bright footage. */
+.home-hero__stage::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to top, color-mix(in srgb, var(--ink) 88%, transparent) 0, color-mix(in srgb, var(--ink) 45%, transparent) 18%, transparent 42%);
+}
+.home-hero__overlay {
+    position: absolute; z-index: 2; inset: auto 0 0; padding-bottom: clamp(24px, 3.4vw, 44px);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px;
+}
+/* Thin editorial rule with a martial accent, separating footage from the lower third. */
+.home-hero__overlay::before {
+    content: ""; flex: 0 0 100%; height: 1px; margin-bottom: 6px;
+    background: linear-gradient(to right, var(--martial) 0 56px, color-mix(in srgb, var(--paper) 28%, transparent) 56px);
+}
+.home-hero--cinema .home-hero__title {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.home-hero--cinema .home-hero__slogan {
+    margin: 0; color: var(--paper); font-size: clamp(20px, 2.2vw, 32px); line-height: 1.15; letter-spacing: -.02em;
+    text-shadow: 0 1px 18px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.home-hero--cinema .home-hero__slogan br { display: none; }
+.home-hero--cinema .home-actions { margin: 0; }
+.home-button--ghost { background: transparent; border-color: color-mix(in srgb, var(--paper) 72%, transparent); color: var(--paper); }
+.home-button--ghost:hover, .home-button--ghost:active { background: color-mix(in srgb, var(--paper) 14%, transparent); border-color: var(--paper); }
+.home-hero__video-toggle {
+    position: absolute; z-index: 3; top: 20px; right: var(--gutter);
+    display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
+    border: 1px solid color-mix(in srgb, var(--paper) 40%, transparent); border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 40%, transparent); color: var(--paper);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    cursor: pointer; opacity: .75; transition: opacity .2s ease, background-color .2s ease;
+}
+.home-hero__video-toggle[hidden] { display: none; }
+.home-hero__video-toggle:hover, .home-hero__video-toggle:focus-visible { opacity: 1; background: var(--martial); }
+.home-hero__video-toggle:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.home-hero__video-toggle .icon-play, .home-hero__video-toggle[aria-pressed="true"] .icon-pause { display: none; }
+.home-hero__video-toggle[aria-pressed="true"] .icon-play { display: inline; }
+/* Ivory band under the stage: context, schedule and affiliation. */
+.home-hero__info {
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: 18px var(--gutter);
+    padding-block: clamp(28px, 4vw, 48px);
+}
+.home-hero__intro { display: grid; gap: 14px; }
+.home-hero--cinema .home-hero__facts { padding-top: 0; border-top: 0; }
+@media (max-width: 768px) {
+    .home-hero__stage { height: min(calc(100svh - var(--nav-height)), 177.78vw); min-height: 540px; }
+    .home-hero__poster img, .home-hero__video { object-position: center 30%; }
+    .home-hero__stage::after {
+        background: linear-gradient(to top, color-mix(in srgb, var(--ink) 94%, transparent) 0, color-mix(in srgb, var(--ink) 70%, transparent) 30%, transparent 62%);
+    }
+    .home-hero__overlay { display: grid; gap: 14px; padding-bottom: 24px; }
+    .home-hero__overlay::before { margin-bottom: 4px; }
+    .home-hero--cinema .home-hero__title {
+        position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal;
+        display: grid; gap: 8px; color: var(--paper);
+    }
+    .home-hero__title-main { font-size: clamp(40px, 12.5vw, 58px); line-height: .95; letter-spacing: -.01em; font-weight: 800; text-transform: uppercase; }
+    .home-hero__title-sub { font-size: .78rem; letter-spacing: .12em; font-weight: 600; text-transform: uppercase; color: color-mix(in srgb, var(--paper) 84%, transparent); }
+    .home-hero--cinema .home-hero__slogan { font-size: clamp(19px, 5.4vw, 24px); }
+    .home-hero--cinema .home-hero__slogan br { display: inline; }
+    .home-hero__video-toggle { top: 14px; }
+    .home-hero__info { grid-template-columns: minmax(0, 1fr); align-items: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-hero__video, .home-hero__video-toggle { display: none; }
 }

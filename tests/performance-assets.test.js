@@ -47,5 +47,5 @@ test('responsive derivatives exist in the build, keep the stated width and trans
             }
         }
     }
-    assert.equal(candidates.size, 17);
+    assert.equal(candidates.size, 15);
 });

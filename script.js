@@ -1,5 +1,50 @@
 document.addEventListener('DOMContentLoaded', () => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // Hero video: the poster <picture> is the real first paint; the clip is only fetched when motion is welcome,
+    // fades in once it is actually playing, pauses off-screen and can be paused by the visitor.
+    // Phones (max-width: 768px) get the vertical cut, everything else the 16:9 cut with the burned-in title.
+    const heroMedia = document.querySelector('[data-hero-video]');
+    const heroVideo = heroMedia?.querySelector('video');
+    const heroToggle = heroMedia?.querySelector('.home-hero__video-toggle');
+    if (heroVideo && heroToggle) {
+        let pausedByUser = false;
+        let visible = true;
+        const saveData = navigator.connection?.saveData === true;
+        const narrow = window.matchMedia('(max-width: 768px)');
+        const wantedSrc = () => narrow.matches ? heroVideo.dataset.srcVertical : heroVideo.dataset.src;
+        const shouldPlay = () => !saveData && !reducedMotion.matches && !pausedByUser && visible;
+        const sync = () => {
+            if (shouldPlay()) {
+                if (heroVideo.getAttribute('src') !== wantedSrc()) {
+                    heroMedia.classList.remove('is-playing');
+                    heroVideo.src = wantedSrc();
+                }
+                heroVideo.play().catch(() => {});
+            } else if (!heroVideo.paused) {
+                heroVideo.pause();
+            }
+        };
+        narrow.addEventListener?.('change', sync);
+        const setPressed = (paused) => {
+            heroToggle.setAttribute('aria-pressed', String(paused));
+            heroToggle.setAttribute('aria-label', paused ? 'Reproducir video de fondo' : 'Pausar video de fondo');
+        };
+        heroVideo.addEventListener('playing', () => {
+            heroMedia.classList.add('is-playing');
+            heroToggle.hidden = false;
+        });
+        heroToggle.addEventListener('click', () => {
+            pausedByUser = !pausedByUser;
+            setPressed(pausedByUser);
+            sync();
+        });
+        reducedMotion.addEventListener?.('change', sync);
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.15 }).observe(heroMedia);
+        }
+        sync();
+    }
     // GA4 Event Tracking Helper (Safe execution check)
     const trackGA4Event = (eventName, params = {}) => {
         if (typeof window.gtag === 'function') {

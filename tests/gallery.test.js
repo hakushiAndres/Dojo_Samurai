@@ -19,7 +19,7 @@ test('build renders responsive lazy gallery images and reserves priority for the
     assert.equal((html.match(/class="gallery-chapter /g) || []).length, 3);
     assert.equal(photos.filter(photo => photo.layout === 'portrait').length, 4);
     const homepage = compileGallery(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), photos);
-    const hero = homepage.match(/<figure class="home-media home-hero__photo">\s*(<img[^>]+>)/)?.[1];
+    const hero = homepage.match(/<picture class="home-hero__poster">[\s\S]*?(<img[^>]+>)/)?.[1];
     assert.match(hero, /fetchpriority="high"/);
     assert.doesNotMatch(hero, /loading="lazy"/);
     const data = homepage.match(/<script type="application\/json" id="gallery-data">([\s\S]*?)<\/script>/)[1];

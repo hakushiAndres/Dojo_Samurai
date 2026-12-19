@@ -166,22 +166,36 @@
       </div>
     </nav>
     <!-- SITE_NAV_END -->
-    <header id="hero" class="home-hero">
-      <div class="home-shell home-hero__layout">
-        <div class="home-hero__content">
+    <header id="hero" class="home-hero home-hero--cinema">
+      <div class="home-hero__stage" data-hero-video>
+        <picture class="home-hero__poster">
+          <source media="(max-width: 768px)" type="image/webp"
+                  srcset="assets/videos/dojo-samurai-hero-vertical-v2-poster-display-540w.webp 540w, assets/videos/dojo-samurai-hero-vertical-v2-poster.webp 1080w"
+                  sizes="100vw" width="1080" height="1920">
+          <img src="assets/videos/dojo-samurai-hero-v2-poster.webp"
+               srcset="assets/videos/dojo-samurai-hero-v2-poster-display-960w.webp 960w, assets/videos/dojo-samurai-hero-v2-poster.webp 1920w"
+               sizes="100vw" width="1920" height="1080" fetchpriority="high" decoding="async"
+               alt="Alumnos de Dojo Samurai entrenando karate Shotokan en el dojo de Villa Alemana">
+        </picture>
+        <video class="home-hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+               data-src="assets/videos/dojo-samurai-hero-v2.mp4"
+               data-src-vertical="assets/videos/dojo-samurai-hero-vertical-v2.mp4"></video>
+        <div class="home-shell home-hero__overlay">
+          <h1 class="home-hero__title"><span class="home-hero__title-main">Dojo Samurai</span> <span class="home-hero__title-sub">Karate Shotokan JKA · Villa Alemana</span></h1>
+          <p class="home-hero__slogan">Tradición que forma.<br> Disciplina que transforma.</p>
+          <div class="home-actions"><a class="home-button home-button--red" href="https://wa.me/56942825617?text=Hola%2C%20vi%20la%20opci%C3%B3n%20de%20clase%20de%20prueba%20en%20la%20web%20de%20Dojo%20Samurai%20JKA.%20%C2%BFHay%20disponibilidad%20para%20coordinar%20una%20visita%3F" target="_blank" rel="noopener noreferrer" data-track-event="click_whatsapp" data-track-intent="clase_prueba" data-track-placement="hero">Reserva tu clase de prueba</a><a class="home-button home-button--ghost" href="#planes">Ver planes y horarios</a></div>
+        </div>
+        <button class="home-hero__video-toggle" type="button" aria-pressed="false" aria-label="Pausar video de fondo" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/><path class="icon-play" d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="home-shell home-hero__info">
+        <div class="home-hero__intro">
           <div class="home-hero__eyebrow"><span class="home-hero__kanji" lang="ja">松濤館</span><span class="home-hero__rule"></span><span>Villa Alemana, Chile</span></div>
-          <h1>Karate Shotokan JKA</h1>
-          <p class="home-hero__slogan">Tradición que forma.<br>Disciplina que transforma.</p>
           <p class="home-hero__description">Formación técnica, disciplina marcial y desarrollo personal para adultos y niños en Villa Alemana, en la línea de la Japan Karate Association.</p>
-          <div class="home-actions"><a class="home-button home-button--red" href="https://wa.me/56942825617?text=Hola%2C%20vi%20la%20opci%C3%B3n%20de%20clase%20de%20prueba%20en%20la%20web%20de%20Dojo%20Samurai%20JKA.%20%C2%BFHay%20disponibilidad%20para%20coordinar%20una%20visita%3F" target="_blank" rel="noopener noreferrer" data-track-event="click_whatsapp" data-track-intent="clase_prueba" data-track-placement="hero">Reserva tu clase de prueba</a><a class="home-button home-button--outline" href="#planes">Ver planes y horarios</a></div>
-          <dl id="oferta-resumen" class="home-hero__facts"><div><dt>Adultos 18+</dt><dd>Lun a vie · 21:00–22:00</dd></div><div><dt>Infantil</dt><dd>Sábados · 12:15–13:15</dd></div><div><dt>Sede</dt><dd><a href="#location">Balmaceda 188, Casa 2</a></dd></div></dl>
           <p class="home-affiliation"><img src="/assets/ui/jka-sello-84.png" alt="" width="84" height="84"><span>Escuela afiliada a la <span lang="en">Japan Karate Association</span></span></p>
         </div>
-        <figure class="home-media home-hero__photo"><img src="assets/galeria/golpe-puno-karate-07.webp"
-                     srcset="assets/galeria/golpe-puno-karate-07-display-400w.webp 400w, assets/galeria/golpe-puno-karate-07-display-512w.webp 512w, assets/galeria/golpe-puno-karate-07-display-672w.webp 672w, assets/galeria/golpe-puno-karate-07.webp 1067w"
-                     sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1279px) calc((100vw - 96px) / 2), 592px"
-                     width="1067" height="1600" fetchpriority="high" decoding="async"
-                     alt="Practicante adulto ejecutando un golpe de puño con otros alumnos al fondo"></figure>
+        <dl id="oferta-resumen" class="home-hero__facts"><div><dt>Adultos 18+</dt><dd>Lun a vie · 21:00–22:00</dd></div><div><dt>Infantil</dt><dd>Sábados · 12:15–13:15</dd></div><div><dt>Sede</dt><dd><a href="#location">Balmaceda 188, Casa 2</a></dd></div></dl>
       </div>
     </header>
     <main id="main-content" tabindex="-1">
@@ -610,7 +624,7 @@
     </div>
 
     <script defer src="/assets/js/news-listing.js"></script>
-    <script defer src="script.js?v=1.1.0"></script>
+    <script defer src="script.js?v=1.2.1"></script>
 </body>
 
 </html>

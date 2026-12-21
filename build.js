@@ -110,7 +110,7 @@ fs.writeFileSync(path.join(distDir, 'data/noticias.json'), JSON.stringify(buildN
 const galleryHomepagePath = path.join(distDir, 'index.html');
 fs.writeFileSync(galleryHomepagePath, compileGallery(fs.readFileSync(galleryHomepagePath, 'utf8'), galleryPhotos), 'utf8');
 console.log(`✓ Compiled ${galleryPhotos.length} editorial gallery photographs -> dist/index.html`);
-compileApprovedTestimonials();
+compileReviews();
 compileEditorialArticles();
 
 // The approved Home is the source of the shared navigation, footer and controls.
@@ -168,111 +168,134 @@ function copyDirSync(src, dest) {
     }
 }
 
-function compileApprovedTestimonials() {
-    const sourcePath = path.join(rootDir, 'data', 'testimonios.json');
+function compileReviews() {
+    const sourcePath = path.join(rootDir, 'data', 'resenas.json');
     const homepagePath = path.join(distDir, 'index.html');
 
     if (!fs.existsSync(homepagePath)) {
-        console.warn('Homepage not found; approved testimonials were not compiled.');
+        console.warn('Homepage not found; reviews were not compiled.');
         return;
     }
 
-    const testimonials = readApprovedTestimonials(sourcePath);
+    const reviews = readReviews(sourcePath);
     const homepage = fs.readFileSync(homepagePath, 'utf-8');
-    const startMarker = '<!-- TESTIMONIOS_APROBADOS_INICIO -->';
-    const endMarker = '<!-- TESTIMONIOS_APROBADOS_FIN -->';
+    const startMarker = '<!-- RESENAS_INICIO -->';
+    const endMarker = '<!-- RESENAS_FIN -->';
     const startIndex = homepage.indexOf(startMarker);
     const endIndex = homepage.indexOf(endMarker);
 
     if (startIndex === -1 || endIndex === -1 || endIndex < startIndex) {
-        console.warn('Testimonial build markers not found in index.html; no testimonials were inserted.');
-        return;
+        throw new Error('[Reseñas] Faltan los marcadores RESENAS_INICIO / RESENAS_FIN en index.html.');
     }
 
-    const replacement = `${startMarker}\n${renderApprovedTestimonials(testimonials)}            ${endMarker}`;
+    const replacement = `${startMarker}\n${renderReviews(reviews)}            ${endMarker}`;
     const compiledHomepage = homepage.slice(0, startIndex)
         + replacement
         + homepage.slice(endIndex + endMarker.length);
 
     fs.writeFileSync(homepagePath, compiledHomepage, 'utf-8');
-    console.log(`✓ Compiled ${testimonials.length} approved testimonial(s) -> dist/index.html`);
+    console.log(`✓ Compiled ${reviews.resenas.length} review(s) -> dist/index.html`);
 }
 
-function readApprovedTestimonials(sourcePath) {
-    if (!fs.existsSync(sourcePath)) {
-        throw new Error('[Testimonios] Falta el archivo requerido data/testimonios.json.');
-    }
+// data/resenas.json holds curated, public display data only: dojo testimonials
+// published with the author's consent and Google reviews chosen by hand. Google
+// reviews are never fetched or scraped; the Google block only links out.
+function readReviews(sourcePath) {
+    const fail = message => { throw new Error(`[Reseñas] ${message}`); };
+    if (!fs.existsSync(sourcePath)) fail('Falta el archivo requerido data/resenas.json.');
 
     let data;
     try {
         data = JSON.parse(fs.readFileSync(sourcePath, 'utf-8'));
     } catch (err) {
-        throw new Error(`[Testimonios] JSON mal formado en data/testimonios.json: ${err.message}`);
+        fail(`JSON mal formado en data/resenas.json: ${err.message}`);
     }
 
-    if (!Array.isArray(data)) {
-        throw new Error('[Testimonios] La raíz de data/testimonios.json debe ser un array.');
-    }
+    const isObject = value => value && typeof value === 'object' && !Array.isArray(value);
+    const isText = value => typeof value === 'string' && value.trim() !== '';
+    const isGoogleUrl = value => isText(value) && /^https:\/\/(maps\.app\.goo\.gl|g\.page|(www\.)?google\.[a-z.]+|search\.google\.com|maps\.google\.com)\//.test(value);
 
-    const requiredFields = ['id', 'nombre', 'tiempoEntrenando', 'testimonio'];
+    if (!isObject(data)) fail('La raíz de data/resenas.json debe ser un objeto con "google" y "resenas".');
+    const { google, resenas } = data;
 
-    data.forEach((item, index) => {
-        const entryNumber = index + 1;
-
-        if (!item || typeof item !== 'object' || Array.isArray(item)) {
-            throw new Error(`[Testimonios] La entrada ${entryNumber} debe ser un objeto.`);
-        }
-
-        requiredFields.forEach(field => {
-            if (!Object.prototype.hasOwnProperty.call(item, field)) {
-                throw new Error(`[Testimonios] La entrada ${entryNumber} no contiene el campo requerido "${field}".`);
-            }
-
-            if (typeof item[field] !== 'string') {
-                throw new Error(`[Testimonios] El campo "${field}" de la entrada ${entryNumber} debe ser texto; se recibió ${typeof item[field]}.`);
-            }
-
-            if (!item[field].trim()) {
-                throw new Error(`[Testimonios] El campo "${field}" de la entrada ${entryNumber} no puede estar vacío.`);
-            }
-        });
+    if (!isObject(google)) fail('Falta el objeto "google".');
+    ['perfil', 'dejarResena'].forEach(field => {
+        if (!isGoogleUrl(google[field])) fail(`"google.${field}" debe ser un enlace https de Google.`);
     });
-
-    const testimonialIds = new Set();
-
-    data.forEach(item => {
-        if (testimonialIds.has(item.id)) {
-            throw new Error(`[Testimonios] El id "${item.id}" está duplicado en data/testimonios.json.`);
+    if (!Number.isInteger(google.totalResenas) || google.totalResenas < 0) {
+        fail('"google.totalResenas" debe ser un entero mayor o igual a 0.');
+    }
+    if (google.totalResenas > 0) {
+        if (typeof google.calificacion !== 'number' || google.calificacion < 1 || google.calificacion > 5) {
+            fail('"google.calificacion" debe ser un número entre 1 y 5 cuando hay reseñas en Google.');
         }
+    } else if (google.calificacion !== null) {
+        fail('"google.calificacion" debe ser null mientras no haya reseñas en Google.');
+    }
 
-        testimonialIds.add(item.id);
+    if (!Array.isArray(resenas)) fail('"resenas" debe ser un array.');
+    const ids = new Set();
+    resenas.forEach((item, index) => {
+        const entry = `La entrada ${index + 1}`;
+        if (!isObject(item)) fail(`${entry} debe ser un objeto.`);
+        ['id', 'fuente', 'nombre', 'detalle', 'texto'].forEach(field => {
+            if (!isText(item[field])) fail(`${entry} necesita el campo de texto "${field}".`);
+        });
+        if (!['dojo', 'google'].includes(item.fuente)) fail(`${entry}: "fuente" debe ser "dojo" o "google".`);
+        if (ids.has(item.id)) fail(`El id "${item.id}" está duplicado.`);
+        ids.add(item.id);
     });
 
     return data;
 }
 
-function renderApprovedTestimonials(testimonials) {
-    if (testimonials.length === 0) {
-        return '';
-    }
-
-    const cards = testimonials.map(item => `
-                    <article class="testimonial-card testimonials-editorial__item" data-testimonial-id="${escapeHtml(item.id)}">
+function renderReviews({ google, resenas }) {
+    const sourceLabels = { dojo: 'Testimonio en el dojo', google: 'Reseña en Google' };
+    const cards = resenas.map(item => `
+                    <article class="testimonial-card testimonials-editorial__item" data-review-id="${escapeHtml(item.id)}" data-review-source="${item.fuente}">
                         <span class="testimonials-editorial__mark" aria-hidden="true">“</span>
                         <blockquote class="testimonial-card__quote testimonials-editorial__quote">
-                            <p>${escapeHtml(item.testimonio)}</p>
+                            <p>${escapeHtml(item.texto)}</p>
                         </blockquote>
                         <footer class="testimonial-card__attribution">
                             <span class="testimonial-card__name testimonials-editorial__author">${escapeHtml(item.nombre)}</span>
-                            <span class="testimonial-card__training-time testimonials-editorial__meta">${escapeHtml(item.tiempoEntrenando)}</span>
+                            <span class="testimonial-card__training-time testimonials-editorial__meta">${escapeHtml(item.detalle)}</span>
+                            <span class="review-source review-source--${item.fuente}">${sourceLabels[item.fuente]}</span>
                         </footer>
                     </article>`).join('');
 
-    return `            <div class="published-testimonials" aria-label="Testimonios publicados">
-                <div class="published-testimonials__grid testimonials-editorial__grid" data-count="${testimonials.length}">${cards}
+    const grid = resenas.length === 0 ? '' : `            <div class="published-testimonials" aria-label="Testimonios y reseñas publicados">
+                <div class="published-testimonials__grid testimonials-editorial__grid" data-count="${resenas.length}">${cards}
                 </div>
             </div>
 
+`;
+
+    const hasGoogleReviews = google.totalResenas > 0;
+    const rating = hasGoogleReviews
+        ? google.calificacion.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+        : '';
+    const countLabel = `${google.totalResenas} ${google.totalResenas === 1 ? 'reseña' : 'reseñas'}`;
+    const summary = hasGoogleReviews
+        ? `<p class="reviews-google__rating"><span class="reviews-google__score">${rating}</span> <span aria-hidden="true">★</span><span class="reviews-google__sr"> de 5</span> · ${countLabel} en Google</p>`
+        : '';
+    const title = hasGoogleReviews
+        ? '¿Entrenas con nosotros? Comparte tu experiencia en Google'
+        : '¿Entrenas con nosotros? Sé la primera persona en reseñarnos en Google';
+    const secondaryLabel = hasGoogleReviews ? 'Ver todas las reseñas en Google' : 'Ver el dojo en Google Maps';
+
+    return `${grid}            <aside class="reviews-google" aria-labelledby="reviews-google-title">
+                <div class="reviews-google__intro">
+                    <p class="home-label reviews-google__eyebrow">Reseñas en Google</p>
+                    ${summary}
+                    <h3 id="reviews-google-title">${title}</h3>
+                    <p>Tu opinión ayuda a otras personas de Villa Alemana a conocer cómo se vive la práctica en el dojo.</p>
+                </div>
+                <div class="reviews-google__actions">
+                    <a class="btn btn-primary reviews-google__cta" href="${escapeHtml(google.dejarResena)}" target="_blank" rel="noopener noreferrer" data-track-event="click_review_google" data-track-intent="write_review" data-track-placement="testimonials_section">Dejar una reseña en Google<span class="reviews-google__sr"> (se abre en una pestaña nueva)</span></a>
+                    <a class="reviews-google__link" href="${escapeHtml(google.perfil)}" target="_blank" rel="noopener noreferrer" data-track-event="click_review_google" data-track-intent="view_reviews" data-track-placement="testimonials_section">${secondaryLabel}<span class="reviews-google__sr"> (se abre en una pestaña nueva)</span></a>
+                </div>
+            </aside>
 `;
 }
 
@@ -563,7 +586,7 @@ try {
     sitemapUrls.push(`  <url>\n    <loc>https://www.samuraijkavalemana.cl/karate-shotokan-jka/</loc>\n    <lastmod>2026-08-14</lastmod>\n  </url>`);
 
     // 5. Privacy policy
-    sitemapUrls.push(`  <url>\n    <loc>https://www.samuraijkavalemana.cl/politica-de-privacidad</loc>\n    <lastmod>2026-09-02</lastmod>\n  </url>`);
+    sitemapUrls.push(`  <url>\n    <loc>https://www.samuraijkavalemana.cl/politica-de-privacidad</loc>\n    <lastmod>2026-12-21</lastmod>\n  </url>`);
 
     // Public editorial pages have already been generated successfully.
     const editorialLastmod = editorialArticles.map(article => article.dateModified).sort().at(-1);

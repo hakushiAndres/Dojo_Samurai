@@ -1,0 +1,10 @@
+{
+  "activa": true,
+  "hasta": "2027-01-15",
+  "cuposTotales": 10,
+  "cuposDisponibles": 10,
+  "planes": [
+    { "dias": 2, "precioNormal": 38000, "precioPromo": 29990 },
+    { "dias": 3, "precioNormal": 45000, "precioPromo": 35990 }
+  ]
+}

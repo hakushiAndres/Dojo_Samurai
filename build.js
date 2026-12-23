@@ -42,6 +42,7 @@ function withPublicHomePhotos(html) {
 const siteUrl = 'https://www.samuraijkavalemana.cl';
 const newsListing = require('./assets/js/news-listing');
 const { createHash } = require('crypto');
+const { compilePromo } = require('./scripts/promocion');
 const { readGallery, compileGallery } = require('./scripts/gallery-build');
 const contentHash = file => createHash('sha256').update(fs.readFileSync(path.join(rootDir, file))).digest('hex').slice(0, 12);
 const homeSource = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
@@ -110,6 +111,7 @@ fs.writeFileSync(path.join(distDir, 'data/noticias.json'), JSON.stringify(buildN
 const galleryHomepagePath = path.join(distDir, 'index.html');
 fs.writeFileSync(galleryHomepagePath, compileGallery(fs.readFileSync(galleryHomepagePath, 'utf8'), galleryPhotos), 'utf8');
 console.log(`✓ Compiled ${galleryPhotos.length} editorial gallery photographs -> dist/index.html`);
+fs.writeFileSync(galleryHomepagePath, compilePromo(fs.readFileSync(galleryHomepagePath, 'utf8'), JSON.parse(fs.readFileSync(path.join(rootDir, 'data/promocion.json'), 'utf8'))), 'utf8');
 compileReviews();
 compileEditorialArticles();
 

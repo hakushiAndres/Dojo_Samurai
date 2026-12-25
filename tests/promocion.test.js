@@ -21,14 +21,15 @@ function promoShownAt(iso) {
         document: {
             getElementById: () => offer,
             querySelector: () => ({ remove: () => calls.push('hero removed') }),
-            documentElement: { classList: { add: name => calls.push(name) } }
+            documentElement: { classList: { add: name => calls.push(name) } },
+            body: { classList: { add: name => calls.push(name) } }
         }
     });
     return calls;
 }
 
 test('the offer replaces the hero until the end of 15 January in Chile, then the regular hero returns', () => {
-    assert.deepEqual(promoShownAt('2027-01-15T23:59:00-03:00'), ['hero removed', 'offer', 'promo-on']);
+    assert.deepEqual(promoShownAt('2027-01-15T23:59:00-03:00'), ['hero removed', 'offer', 'promo-on', 'in-hero-view']);
     assert.deepEqual(promoShownAt('2027-01-16T00:00:00-03:00'), []);
 });
 

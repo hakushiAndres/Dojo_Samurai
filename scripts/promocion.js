@@ -92,6 +92,8 @@ function renderPromoHero(promo) {
           document.querySelector('[data-hero-video]').remove();
           offer.replaceWith(offer.content);
           document.documentElement.classList.add('promo-on');
+          // script.js keeps this class in sync; starting with it stops the WhatsApp bubble flashing over the deadline.
+          document.body.classList.add('in-hero-view');
         })();
       </script>`;
 }

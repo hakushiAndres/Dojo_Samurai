@@ -587,6 +587,7 @@ button.home-button:disabled { background: var(--disabled-surface); border-color:
 /* Seasonal offer (data/promocion.json). Swapped in for the cinema stage while it is open. */
 .promo-hero { display: grid; grid-template-rows: 1fr auto; min-height: min(calc(100svh - var(--nav-height)), 860px); background: var(--ink); color: var(--paper); }
 .promo-hero__stage { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; }
+.promo-hero__picture { display: contents; }
 .promo-hero__photo { position: absolute; z-index: -2; inset: 0 0 0 auto; width: 66%; height: 100%; object-fit: cover; object-position: 50% 21%; }
 .promo-hero__stage::before {
     content: ""; position: absolute; z-index: -1; inset: 0;

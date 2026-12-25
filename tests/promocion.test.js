@@ -5,7 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { compilePromo } = require('../scripts/promocion');
 
-const page = '<!-- PROMO_HERO --><!-- PROMO_PLAN_2 --><!-- PROMO_PLAN_3 -->';
+const poster = '<picture class="home-hero__poster"><img src="poster.webp"></picture>';
+const page = `<!-- PROMO_PRELOAD -->${poster}<!-- PROMO_HERO --><!-- PROMO_PLAN_2 --><!-- PROMO_PLAN_3 -->`;
 const promo = {
     activa: true, hasta: '2027-01-15', cuposTotales: 10, cuposDisponibles: 10,
     planes: [{ dias: 2, precioNormal: 38000, precioPromo: 29990 }, { dias: 3, precioNormal: 45000, precioPromo: 35990 }]
@@ -39,10 +40,29 @@ test('the offer states its prices, deadline and remaining places', () => {
 });
 
 test('a sold-out or disabled offer leaves no trace, and bad data stops the build', () => {
-    assert.equal(compilePromo(page, { ...promo, cuposDisponibles: 0 }), '');
-    assert.equal(compilePromo(page, { ...promo, activa: false }), '');
+    assert.equal(compilePromo(page, { ...promo, cuposDisponibles: 0 }), poster);
+    assert.equal(compilePromo(page, { ...promo, activa: false }), poster);
     assert.throws(() => compilePromo(page, { ...promo, cuposDisponibles: 11 }), /cuposDisponibles/);
     assert.throws(() => compilePromo(page, { ...promo, hasta: '15 de enero' }), /hasta/);
+});
+
+test('while the offer is open its photo is preloaded and the hidden poster is not downloaded', () => {
+    const html = compilePromo(page, promo);
+    assert.match(html, /<picture class="home-hero__poster"><img loading="lazy" /);
+    const script = html.match(/<script id="promo-preload">([\s\S]*?)<\/script>/)[1];
+    const preloadsAt = iso => {
+        const links = [];
+        vm.runInNewContext(script, {
+            Date: { now: () => Date.parse(iso), parse: Date.parse },
+            document: { createElement: () => ({ setAttribute(name, value) { this[name] = value; } }), head: { appendChild: link => links.push(link) } }
+        });
+        return links;
+    };
+    const links = preloadsAt('2027-01-15T23:59:00-03:00');
+    assert.equal(links.length, 2);
+    // A preload that differs from the rendered srcset would download the photo twice.
+    for (const link of links) assert.ok(html.includes(`srcset="${link.imagesrcset}" sizes="${link.imagesizes}"`));
+    assert.equal(preloadsAt('2027-01-16T00:00:00-03:00').length, 0);
 });
 
 test('the built Home keeps the regular hero in its HTML', () => {

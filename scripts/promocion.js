@@ -27,19 +27,50 @@ function deadlineText({ hasta }) {
     return new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(hasta));
 }
 
+// Phones never need the 1067px original: 800px already covers them behind the gradient.
+const PHOTO = '/assets/galeria/golpe-puno-karate-07';
+const PHOTO_PHONE = { media: '(max-width: 768px)', srcset: `${PHOTO}-display-672w.webp 672w, ${PHOTO}-800w.webp 800w`, sizes: '100vw' };
+const PHOTO_WIDE = { media: '(min-width: 768.02px)', srcset: `${PHOTO}-800w.webp 800w, ${PHOTO}.webp 1067w`, sizes: '66vw' };
+
+// Last instant of the closing day in Chile (summer time, UTC-3).
+const closesAt = promo => `${promo.hasta}T23:59:59-03:00`;
+
+// The photo lives in a <template>, invisible to the browser's preload scanner, so
+// it is requested from the head, and only while the offer is open.
+function renderPromoPreload(promo) {
+    return `<script id="promo-preload">
+        if (Date.now() <= Date.parse('${closesAt(promo)}')) ${JSON.stringify([PHOTO_PHONE, PHOTO_WIDE])}.forEach(function (photo) {
+            var link = document.createElement('link');
+            link.rel = 'preload'; link.as = 'image'; link.media = photo.media;
+            link.setAttribute('imagesrcset', photo.srcset);
+            link.setAttribute('imagesizes', photo.sizes);
+            link.setAttribute('fetchpriority', 'high');
+            document.head.appendChild(link);
+        });
+    </script>`;
+}
+
+// Lazy images are skipped by the preload scanner, so the regular poster is only
+// downloaded if the switch below leaves it in the page.
+function deferRegularPoster(html) {
+    const poster = /(<picture class="home-hero__poster">[\s\S]*?<img )/;
+    if (!poster.test(html)) throw new Error('[Promoción] No se encontró el póster de la portada en index.html.');
+    return html.replace(poster, '$1loading="lazy" ');
+}
+
 function renderPromoHero(promo) {
     const message = encodeURIComponent('ENERO. Hola, quiero mi cupo de Enero Samurai y coordinar mi clase de prueba gratis.');
     const prices = promo.planes.map(plan => `
               <div><dt>${plan.dias} días por semana</dt><dd><strong><span class="promo-sr">Primer mes </span>${pesos(plan.precioPromo)}</strong> <span class="promo-hero__regular">Normal <s>${pesos(plan.precioNormal)}</s></span></dd></div>`).join('');
-    // Last instant of the closing day in Chile (summer time, UTC-3).
-    const closes = `${promo.hasta}T23:59:59-03:00`;
     return `<template id="promo-template">
         <div class="promo-hero">
           <div class="promo-hero__stage">
-            <img class="promo-hero__photo" src="/assets/galeria/golpe-puno-karate-07.webp"
-                 srcset="/assets/galeria/golpe-puno-karate-07-800w.webp 800w, /assets/galeria/golpe-puno-karate-07.webp 1600w"
-                 sizes="(max-width: 768px) 100vw, 66vw" fetchpriority="high" decoding="async"
-                 alt="Practicante adulto de cinturón blanco lanza un golpe de puño con kiai en Dojo Samurai">
+            <picture class="promo-hero__picture">
+              <source media="${PHOTO_PHONE.media}" srcset="${PHOTO_PHONE.srcset}" sizes="${PHOTO_PHONE.sizes}">
+              <img class="promo-hero__photo" src="${PHOTO}.webp" srcset="${PHOTO_WIDE.srcset}" sizes="${PHOTO_WIDE.sizes}"
+                   width="1067" height="1600" fetchpriority="high" decoding="async"
+                   alt="Practicante adulto de cinturón blanco lanza un golpe de puño con kiai en Dojo Samurai">
+            </picture>
             <div class="home-shell promo-hero__content">
               <h1 class="promo-hero__title">Enero <br>Samurai</h1>
               <p class="promo-hero__lead">Karate para adultos en Villa Alemana. Sin experiencia previa. <strong>Tu clase de prueba es gratis.</strong></p>
@@ -57,7 +88,7 @@ function renderPromoHero(promo) {
       <script id="promo-switch">
         (function () {
           var offer = document.getElementById('promo-template');
-          if (Date.now() > Date.parse('${closes}') || !offer.content) return;
+          if (Date.now() > Date.parse('${closesAt(promo)}') || !offer.content) return;
           document.querySelector('[data-hero-video]').remove();
           offer.replaceWith(offer.content);
           document.documentElement.classList.add('promo-on');
@@ -78,7 +109,7 @@ function compilePromo(html, source) {
         return page.replace(marker, () => open ? content : '');
     };
     return promo.planes.reduce((page, plan) => place(page, `PROMO_PLAN_${plan.dias}`, renderPlanPromo(promo, plan)),
-        place(html, 'PROMO_HERO', renderPromoHero(promo)));
+        place(place(open ? deferRegularPoster(html) : html, 'PROMO_PRELOAD', renderPromoPreload(promo)), 'PROMO_HERO', renderPromoHero(promo)));
 }
 
 module.exports = { compilePromo };

@@ -6,10 +6,11 @@ const vm = require('node:vm');
 const { compilePromo } = require('../scripts/promocion');
 
 const poster = '<picture class="home-hero__poster"><img src="poster.webp"></picture>';
-const page = `<!-- PROMO_PRELOAD -->${poster}<!-- PROMO_HERO --><!-- PROMO_PLAN_2 --><!-- PROMO_PLAN_3 -->`;
+const page = `<!-- PROMO_PRELOAD -->${poster}<!-- PROMO_HERO --><!-- PROMO_PLAN_2 --><!-- PROMO_PLAN_3 --><!-- PROMO_PLAN_INFANTIL -->`;
 const promo = {
     activa: true, hasta: '2027-01-15', cuposTotales: 10, cuposDisponibles: 10,
-    planes: [{ dias: 2, precioNormal: 38000, precioPromo: 29990 }, { dias: 3, precioNormal: 45000, precioPromo: 35990 }]
+    planes: [{ dias: 2, precioNormal: 38000, precioPromo: 29990 }, { dias: 3, precioNormal: 45000, precioPromo: 35990 }],
+    infantil: { precioNormal: 25000, precioPromo: 20000 }
 };
 
 function promoShownAt(iso) {
@@ -38,6 +39,13 @@ test('the offer states its prices, deadline and remaining places', () => {
     for (const text of ['2 días por semana', '3 días por semana', '$38.000', '$29.990', '$45.000', '$35.990', '10 cupos', '15 de enero', '?text=ENERO.']) assert.ok(html.includes(text), text);
     assert.ok(compilePromo(page, { ...promo, cuposDisponibles: 4 }).includes('Quedan 4 de 10 cupos'));
     assert.ok(compilePromo(page, { ...promo, cuposDisponibles: 1 }).includes('Queda 1 cupo'));
+});
+
+test('the children offer appears in the plans only, never in the hero', () => {
+    const html = compilePromo(page, promo);
+    const hero = html.slice(0, html.indexOf('</script>'));
+    assert.doesNotMatch(hero, /20\.000/);
+    assert.match(html, /primer mes a \$20\.000<\/strong> 20% de descuento, hasta el 15 de enero/);
 });
 
 test('a sold-out or disabled offer leaves no trace, and bad data stops the build', () => {

@@ -6,5 +6,6 @@
   "planes": [
     { "dias": 2, "precioNormal": 38000, "precioPromo": 29990 },
     { "dias": 3, "precioNormal": 45000, "precioPromo": 35990 }
-  ]
+  ],
+  "infantil": { "precioNormal": 25000, "precioPromo": 20000 }
 }

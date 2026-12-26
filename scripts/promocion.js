@@ -15,6 +15,8 @@ function validatePromo(promo) {
     for (const { dias, precioNormal, precioPromo } of promo.planes) {
         if (![dias, precioNormal, precioPromo].every(Number.isInteger) || precioPromo >= precioNormal) fail('revisa los precios de "planes".');
     }
+    const kids = promo.infantil;
+    if (!kids || ![kids.precioNormal, kids.precioPromo].every(Number.isInteger) || kids.precioPromo >= kids.precioNormal) fail('revisa los precios de "infantil".');
     return promo;
 }
 
@@ -102,6 +104,13 @@ function renderPlanPromo(promo, plan) {
     return `<p class="home-plan__promo"><strong>Enero Samurai: primer mes a ${pesos(plan.precioPromo)}</strong> ${spotsText(promo)}, hasta el ${deadlineText(promo)}. Después, mensualidad normal.</p>`;
 }
 
+// The 10 places belong to the adult offer, so the children's note only states the deadline.
+function renderKidsPromo(promo) {
+    const { precioNormal, precioPromo } = promo.infantil;
+    const discount = Math.round((1 - precioPromo / precioNormal) * 100);
+    return `<p class="home-plan__promo"><strong>Enero Samurai: primer mes a ${pesos(precioPromo)}</strong> ${discount}% de descuento, hasta el ${deadlineText(promo)}. Después, mensualidad normal.</p>`;
+}
+
 function compilePromo(html, source) {
     const promo = validatePromo(source);
     const open = promo.activa && promo.cuposDisponibles > 0;
@@ -111,7 +120,7 @@ function compilePromo(html, source) {
         return page.replace(marker, () => open ? content : '');
     };
     return promo.planes.reduce((page, plan) => place(page, `PROMO_PLAN_${plan.dias}`, renderPlanPromo(promo, plan)),
-        place(place(open ? deferRegularPoster(html) : html, 'PROMO_PRELOAD', renderPromoPreload(promo)), 'PROMO_HERO', renderPromoHero(promo)));
+        place(place(place(open ? deferRegularPoster(html) : html, 'PROMO_PRELOAD', renderPromoPreload(promo)), 'PROMO_HERO', renderPromoHero(promo)), 'PROMO_PLAN_INFANTIL', renderKidsPromo(promo)));
 }
 
 module.exports = { compilePromo };

@@ -41,10 +41,13 @@ test('the offer states its prices, deadline and remaining places', () => {
     assert.ok(compilePromo(page, { ...promo, cuposDisponibles: 1 }).includes('Queda 1 cupo'));
 });
 
-test('the children offer appears in the plans only, never in the hero', () => {
+test('the children offer has its own row under the adult prices and its note in the plans', () => {
     const html = compilePromo(page, promo);
-    const hero = html.slice(0, html.indexOf('</script>'));
-    assert.doesNotMatch(hero, /20\.000/);
+    const hero = html.match(/<template id="promo-template">([\s\S]*?)<\/template>/)[1];
+    const [adults, kids] = hero.split('promo-kids"');
+    assert.doesNotMatch(adults, /20\.000/);
+    for (const text of ['Enero Pequeños Samuráis', '$20.000', '$25.000', '20% de descuento']) assert.ok(kids.includes(text), text);
+    assert.doesNotMatch(kids, /10 cupos/);
     assert.match(html, /primer mes a \$20\.000<\/strong> 20% de descuento, hasta el 15 de enero/);
 });
 

@@ -612,7 +612,17 @@ button.home-button:disabled { background: var(--disabled-surface); border-color:
 .home-plan > p.home-plan__promo { display: none; min-height: 0; padding: 12px 14px; background: var(--ivory); color: var(--graphite); font-size: .95rem; line-height: 1.4; }
 .home-plan__promo strong { display: block; color: var(--martial); font-size: 1.125rem; line-height: 1.25; }
 .promo-on .home-plan > p.home-plan__promo { display: block; }
+/* Children's row: same columns as the adult prices, just below the first screen. */
+.promo-hero__offer-title { flex: 0 0 7.6em; }
+.promo-kids__detail { max-width: 24em; line-height: 1.4; }
+.promo-kids__detail strong { display: block; color: var(--martial); font-size: 1.125rem; }
+.home-editorial .promo-kids__cta { margin-left: auto; flex-shrink: 0; }
+@media (max-width: 1000px) {
+    .promo-kids .promo-hero__offer-inner { flex-wrap: wrap; }
+}
 @media (max-width: 768px) {
+    .promo-kids .promo-hero__prices { grid-template-columns: 1fr; }
+    .home-editorial .promo-kids__cta { width: 100%; margin: 4px 0 0; }
     .promo-hero { min-height: calc(100svh - var(--nav-height)); }
     .promo-hero__stage { align-items: end; }
     .promo-hero__photo { inset: 0 0 auto; width: 100%; height: 78%; object-position: 55% 14%; }

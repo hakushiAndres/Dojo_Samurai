@@ -20,6 +20,8 @@ function validatePromo(promo) {
     return promo;
 }
 
+const kidsDiscount = ({ infantil }) => Math.round((1 - infantil.precioPromo / infantil.precioNormal) * 100);
+
 function spotsText({ cuposDisponibles: left, cuposTotales: total }) {
     if (left === total) return `${total} cupos`;
     return left === 1 ? 'Queda 1 cupo' : `Quedan ${left} de ${total} cupos`;
@@ -60,6 +62,21 @@ function deferRegularPoster(html) {
     return html.replace(poster, '$1loading="lazy" ');
 }
 
+// Second row of the offer: the children's promotion, with its own price and WhatsApp message.
+function renderKidsStrip(promo) {
+    const { precioNormal, precioPromo } = promo.infantil;
+    const message = encodeURIComponent('ENERO. Hola, quiero consultar por la promoción Enero Pequeños Samuráis para el programa infantil de los sábados.');
+    return `
+        <section class="promo-hero__offer promo-kids" aria-labelledby="promo-kids-title"><div class="home-shell promo-hero__offer-inner">
+          <h2 class="promo-hero__offer-title" id="promo-kids-title">Enero Pequeños Samuráis</h2>
+          <dl class="promo-hero__prices">
+            <div><dt>Niños, sábados</dt><dd><strong><span class="promo-sr">Primer mes </span>${pesos(precioPromo)}</strong> <span class="promo-hero__regular">Normal <s>${pesos(precioNormal)}</s></span></dd></div>
+          </dl>
+          <p class="promo-kids__detail"><strong>${kidsDiscount(promo)}% de descuento en su primer mes</strong> Una clase semanal, de 12:15 a 13:15. Inscripciones hasta el ${deadlineText(promo)}.</p>
+          <a class="home-button home-button--navy promo-kids__cta" href="https://wa.me/56942825617?text=${message}" target="_blank" rel="noopener noreferrer" data-track-event="click_whatsapp" data-track-intent="promo_enero_infantil" data-track-placement="hero_promo_infantil">Consultar para mi hijo o hija</a>
+        </div></section>`;
+}
+
 function renderPromoHero(promo) {
     const message = encodeURIComponent('ENERO. Hola, quiero mi cupo de Enero Samurai y coordinar mi clase de prueba gratis.');
     const prices = promo.planes.map(plan => `
@@ -85,7 +102,7 @@ function renderPromoHero(promo) {
             </dl>
             <p class="promo-hero__limits"><strong>${spotsText(promo)}</strong> Inscripciones hasta el ${deadlineText(promo)}</p>
           </div></div>
-        </div>
+        </div>${renderKidsStrip(promo)}
       </template>
       <script id="promo-switch">
         (function () {
@@ -106,9 +123,7 @@ function renderPlanPromo(promo, plan) {
 
 // The 10 places belong to the adult offer, so the children's note only states the deadline.
 function renderKidsPromo(promo) {
-    const { precioNormal, precioPromo } = promo.infantil;
-    const discount = Math.round((1 - precioPromo / precioNormal) * 100);
-    return `<p class="home-plan__promo"><strong>Enero Samurai: primer mes a ${pesos(precioPromo)}</strong> ${discount}% de descuento, hasta el ${deadlineText(promo)}. Después, mensualidad normal.</p>`;
+    return `<p class="home-plan__promo"><strong>Enero Pequeños Samuráis: primer mes a ${pesos(promo.infantil.precioPromo)}</strong> ${kidsDiscount(promo)}% de descuento, hasta el ${deadlineText(promo)}. Después, mensualidad normal.</p>`;
 }
 
 function compilePromo(html, source) {

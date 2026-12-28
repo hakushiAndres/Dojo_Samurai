@@ -1,7 +1,6 @@
 // What the enquiry assistant knows. Prices and the seasonal offer come from
 // data/promocion.json and grades from data/programa-grados.json; everything else
-// repeats what the site already publishes, except the children's minimum age,
-// confirmed by Andrés on 2026-12-28. tests/chat.test.js compares both.
+// repeats what the site already publishes. tests/chat.test.js compares both.
 const promocion = require('../data/promocion.json');
 const programa = require('../data/programa-grados.json');
 const { pesos, closesAt, deadlineText, spotsText, isPromoOpen } = require('../scripts/promocion');

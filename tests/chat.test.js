@@ -72,6 +72,7 @@ test('the assistant knows the same prices, schedules and address the Home publis
 
 test('the children programme starts at eight years old', () => {
     assert.match(instrucciones(february), /Infantil, desde los 8 años/);
+    assert.match(read('index.html'), /Desde los 8 años[\s\S]*Infantil · Desde 8 años/);
 });
 
 test('the offer is only mentioned while it is open', () => {

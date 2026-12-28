@@ -5,6 +5,7 @@
   "main": "index.html",
   "scripts": {
     "build": "node build.js",
+    "chat": "node scripts/preview-chat.js",
     "test": "node build.js && node --test \"tests/*.test.js\""
   },
   "repository": {
@@ -15,6 +16,7 @@
   "author": "Dojo Samurai Villa Alemana",
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "pdfkit": "^0.19.1"

@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## Sin publicar
+
+- Chat de consultas con inteligencia artificial sobre planes, horarios, clase de prueba y Karate Shotokan JKA, con paso a WhatsApp. Detalle en `docs/agente-consultas.md`.
+
 ## v1.1.0
 
 - Rediseño editorial contemporáneo con la identidad cromática Aizome y una adaptación responsive para la portada y las páginas interiores.

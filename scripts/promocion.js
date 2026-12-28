@@ -36,6 +36,8 @@ const PHOTO = '/assets/galeria/golpe-puno-karate-07';
 const PHOTO_PHONE = { media: '(max-width: 768px)', srcset: `${PHOTO}-display-672w.webp 672w, ${PHOTO}-800w.webp 800w`, sizes: '100vw' };
 const PHOTO_WIDE = { media: '(min-width: 768.02px)', srcset: `${PHOTO}-800w.webp 800w, ${PHOTO}.webp 1067w`, sizes: '66vw' };
 
+const isPromoOpen = promo => promo.activa && promo.cuposDisponibles > 0;
+
 // Last instant of the closing day in Chile (summer time, UTC-3).
 const closesAt = promo => `${promo.hasta}T23:59:59-03:00`;
 
@@ -128,7 +130,7 @@ function renderKidsPromo(promo) {
 
 function compilePromo(html, source) {
     const promo = validatePromo(source);
-    const open = promo.activa && promo.cuposDisponibles > 0;
+    const open = isPromoOpen(promo);
     const place = (page, name, content) => {
         const marker = `<!-- ${name} -->`;
         if (page.split(marker).length !== 2) throw new Error(`[Promoción] Falta el marcador ${marker} en index.html.`);
@@ -138,4 +140,4 @@ function compilePromo(html, source) {
         place(place(place(open ? deferRegularPoster(html) : html, 'PROMO_PRELOAD', renderPromoPreload(promo)), 'PROMO_HERO', renderPromoHero(promo)), 'PROMO_PLAN_INFANTIL', renderKidsPromo(promo)));
 }
 
-module.exports = { compilePromo };
+module.exports = { compilePromo, pesos, closesAt, deadlineText, spotsText, isPromoOpen };

@@ -4,7 +4,9 @@ const path = require('path');
 const rootDir = __dirname;
 // Draft previews are local artifacts, outside the deployment directory.
 const previewNews = process.argv.includes('--preview-news');
-const distDir = path.join(rootDir, previewNews ? 'scratch/quilpue-preview' : 'dist');
+// --out=<dir> lets a test build elsewhere while others read dist/.
+const outDir = process.argv.find(arg => arg.startsWith('--out='))?.slice(6);
+const distDir = outDir || path.join(rootDir, previewNews ? 'scratch/quilpue-preview' : 'dist');
 const allNews = JSON.parse(fs.readFileSync(path.join(rootDir, 'data/noticias.json'), 'utf8'));
 const hospitalSlug = 'karate-defensa-personal-hospital-quilpue';
 const hospitalNews = allNews.find(article => article.slug === hospitalSlug);
@@ -588,7 +590,7 @@ try {
     sitemapUrls.push(`  <url>\n    <loc>https://www.samuraijkavalemana.cl/karate-shotokan-jka/</loc>\n    <lastmod>2026-08-14</lastmod>\n  </url>`);
 
     // 5. Privacy policy
-    sitemapUrls.push(`  <url>\n    <loc>https://www.samuraijkavalemana.cl/politica-de-privacidad</loc>\n    <lastmod>2026-12-21</lastmod>\n  </url>`);
+    sitemapUrls.push(`  <url>\n    <loc>https://www.samuraijkavalemana.cl/politica-de-privacidad</loc>\n    <lastmod>2026-12-28</lastmod>\n  </url>`);
 
     // Public editorial pages have already been generated successfully.
     const editorialLastmod = editorialArticles.map(article => article.dateModified).sort().at(-1);
@@ -1247,8 +1249,15 @@ ${JSON.stringify(graphSchema, null, 4)}
 // Version shared stylesheets and the main script by content so browsers never
 // keep a stale copy after a deploy (replaces hand-edited ?v= numbers).
 function withContentVersions(html) {
-    const shared = /(["'])((?:\.\.\/|\/)*)(styles\.css|script\.js|assets\/(?:css|fonts)\/[\w-]+\.css)(?:\?v=[^"']*)?\1/g;
+    const shared = /(["'])((?:\.\.\/|\/)*)(styles\.css|script\.js|assets\/js\/chat\.js|assets\/(?:css|fonts)\/[\w-]+\.css)(?:\?v=[^"']*)?\1/g;
     return html.replace(shared, (match, quote, prefix, file) => `${quote}${prefix}${file}?v=${contentHash(file)}${quote}`);
+}
+
+// The enquiry chat needs its server key, so without one the site is published
+// without the button and without its privacy notice (docs/agente-consultas.md).
+const chatEnabled = Boolean(process.env.ANTHROPIC_API_KEY || process.env.CHAT_SIMULADO);
+function withChat(html) {
+    return html.replace(/[ \t]*<!-- CHAT_BEGIN -->\r?\n?([\s\S]*?)[ \t]*<!-- CHAT_END -->\r?\n?/g, (_, markup) => chatEnabled ? markup : '');
 }
 
 function versionDistHtml(dir) {
@@ -1257,13 +1266,14 @@ function versionDistHtml(dir) {
         if (entry.isDirectory()) versionDistHtml(file);
         else if (entry.name.endsWith('.html')) {
             const html = fs.readFileSync(file, 'utf8');
-            const versioned = withContentVersions(html);
+            const versioned = withContentVersions(withChat(html));
             if (versioned !== html) fs.writeFileSync(file, versioned, 'utf8');
         }
     }
 }
 
 versionDistHtml(distDir);
+console.log(`✓ Enquiry chat ${chatEnabled ? 'included' : 'left out (no ANTHROPIC_API_KEY)'}`);
 console.log('✓ Versioned shared CSS and script references by content hash');
 
 console.log('✅ Static build complete! dist/index.html, article pages, and pillar page are ready.');

@@ -1,0 +1,43 @@
+/* Enquiry chat panel. Downloaded when it is first opened; colors come from home-editorial.css. */
+.chat-panel { position: fixed; z-index: 1002; right: 30px; bottom: 30px; display: flex; flex-direction: column; width: 400px; height: min(620px, calc(100dvh - var(--nav-height) - 46px)); overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--graphite); box-shadow: 0 18px 50px color-mix(in srgb, var(--ink) 35%, transparent); text-align: left; }
+.chat-panel[hidden], .chat-panel [hidden] { display: none; }
+.chat-panel:focus { outline: none; }
+.chat-panel :is(p, h2) { margin: 0; }
+.chat-panel button { font-family: inherit; cursor: pointer; }
+.chat-panel button:disabled { opacity: .55; cursor: not-allowed; }
+.chat-panel :is(button, a, textarea, .chat-log):focus-visible { outline: 3px solid var(--martial); outline-offset: 2px; }
+
+.chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 20px; background: var(--ink); color: var(--paper); }
+.chat-panel .chat-header h2 { color: var(--paper); font-size: 1.125rem; line-height: 1.3; }
+.chat-panel .chat-header p { color: var(--ink-soft); font-size: .8125rem; }
+.chat-close { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: inherit; }
+.chat-close:hover { background: var(--ink-hover); }
+.chat-panel .chat-close:focus-visible { outline-color: var(--paper); outline-offset: -3px; }
+
+.chat-log { display: flex; flex: 1; flex-direction: column; gap: 12px; min-height: 0; padding: 20px; overflow-y: auto; overscroll-behavior: contain; }
+.chat-panel .chat-log:focus-visible { outline-offset: -3px; }
+.chat-message { max-width: 88%; padding: 9px 13px; border-radius: 10px; font-size: .9375rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-message--ia { align-self: start; background: var(--ivory); }
+.chat-message--visitante { align-self: end; background: var(--ink); color: var(--paper); }
+.chat-message--sistema { max-width: 100%; padding: 0; color: var(--muted); font-size: .8125rem; }
+.chat-author { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chat-message a, .chat-note a { color: var(--martial); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.chat-suggestions { display: flex; flex-direction: column; align-items: start; gap: 8px; }
+.chat-suggestions button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--control-line); border-radius: 22px; background: var(--paper); color: var(--ink); font-size: .875rem; font-weight: 600; text-align: left; }
+.chat-suggestions button:hover { background: var(--surface-hover); }
+
+.chat-error:not(:empty) { padding: 9px 20px; border-top: 1px solid var(--line); color: var(--martial); font-size: .875rem; font-weight: 600; }
+.chat-actions { display: flex; flex-wrap: wrap; gap: 0 20px; padding-inline: 20px; border-top: 1px solid var(--line); }
+.chat-actions button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font-size: .8125rem; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.chat-actions button:hover { color: var(--martial); }
+.chat-form { padding: 0 20px; }
+.chat-form label { display: block; margin-bottom: 4px; color: var(--muted); font-size: .8125rem; }
+.chat-form > div { display: flex; gap: 8px; }
+.chat-form textarea { flex: 1; min-width: 0; padding: 8px 12px; resize: none; border: 1px solid var(--control-line); border-radius: 8px; background: var(--paper); color: var(--graphite); font: inherit; font-size: 1rem; line-height: 1.4; }
+.chat-form button { min-width: 80px; border: 0; border-radius: 8px; background: var(--martial); color: var(--paper); font-size: .875rem; font-weight: 700; }
+.chat-form button:hover { background: var(--martial-hover); }
+.chat-note { padding: 8px 20px 14px; color: var(--muted); font-size: .75rem; line-height: 1.45; }
+
+@media (max-width: 640px) { .chat-panel { right: 12px; bottom: 12px; width: calc(100vw - 24px); height: min(620px, calc(100dvh - 24px)); } }
+@media (max-height: 560px) { .chat-panel { inset: 0; width: auto; height: auto; border-radius: 0; } }
+@media print { .chat-panel { display: none; } }

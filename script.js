@@ -156,6 +156,36 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Enquiry chat: only the button is part of the page; the panel is downloaded when opened.
+    const chatLauncher = document.querySelector('[data-chat-launcher]');
+    if (chatLauncher) {
+        let panel;
+        const loadPanel = () => {
+            panel ??= import(chatLauncher.dataset.script)
+                .then(({ createChat }) => createChat(chatLauncher))
+                .catch(error => { panel = undefined; throw error; });
+            return panel;
+        };
+        chatLauncher.hidden = false;
+        // On phones the button would cover "Rechazar" in the privacy notice.
+        const consentBanner = document.querySelector('.consent-banner');
+        if (consentBanner && 'IntersectionObserver' in window) {
+            new IntersectionObserver(([entry]) => {
+                document.body.classList.toggle('in-consent-view', entry.isIntersecting);
+            }).observe(consentBanner);
+        }
+        chatLauncher.addEventListener('click', async () => {
+            chatLauncher.setAttribute('aria-busy', 'true');
+            try {
+                (await loadPanel()).toggle();
+            } catch {
+                window.location.assign('/#contact');
+            } finally {
+                chatLauncher.removeAttribute('aria-busy');
+            }
+        });
+    }
+
     // Back to Top Button Functionality
     const backToTopBtn = document.getElementById('back-to-top');
     if (backToTopBtn) {

@@ -638,5 +638,16 @@ button.home-button:disabled { background: var(--disabled-surface); border-color:
     .promo-hero__limits { margin: 0; text-align: left; }
     .promo-hero__limits strong { display: inline; margin-right: 6px; font-size: 1.0625rem; }
 }
-/* The offer already carries its own WhatsApp button; keep the bubble off its deadline. */
+/* Enquiry chat button, above the WhatsApp bubble. The panel has its own sheet (chat.css). */
+.chat-launcher { position: fixed; z-index: 1000; right: 30px; bottom: 110px; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 18px; border: 1px solid var(--ink-line); border-radius: 24px; background: var(--ink); color: var(--paper); font-family: inherit; font-size: .9375rem; font-weight: 700; line-height: 1; box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 32%, transparent); cursor: pointer; }
+.chat-launcher[hidden] { display: none; }
+.chat-launcher:hover { background: var(--ink-hover); }
+.chat-launcher:focus-visible { outline: 3px solid var(--paper); outline-offset: -5px; box-shadow: 0 0 0 4px var(--ink); }
+.chat-launcher[aria-busy="true"] { opacity: .7; }
+.in-testimonials-view .chat-launcher { visibility: hidden; }
+@media (max-width: 992px) { :is(.in-hero-view, .in-consent-view) .chat-launcher { visibility: hidden; } }
+@media (max-width: 768px) { .chat-launcher { right: 20px; bottom: 84px; } }
+@media print { .chat-launcher { display: none; } }
+/* The offer already carries its own WhatsApp button; keep the bubbles off its deadline. */
+.promo-on .in-hero-view .chat-launcher { visibility: hidden; }
 .promo-on .in-hero-view .whatsapp-btn { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }

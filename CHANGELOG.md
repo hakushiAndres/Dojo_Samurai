@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Nueva galería de videos en la portada: nueve clips de entrenamiento con portada y título, que reemplazan a los tres videos anteriores.
 - Chat de consultas con inteligencia artificial sobre planes, horarios, clase de prueba y Karate Shotokan JKA, con paso a WhatsApp. Detalle en `docs/agente-consultas.md`.
 
 ## v1.1.0

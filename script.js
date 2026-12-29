@@ -670,12 +670,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     const videos = videosGrid.querySelectorAll('video');
                     videos.forEach(v => v.pause());
                 } else if (filter === 'videos') {
+                    videosGrid.querySelectorAll('video[data-poster]').forEach(v => {
+                        v.poster = v.dataset.poster;
+                        v.removeAttribute('data-poster');
+                    });
                     photosGrid.hidden = true;
                     videosGrid.hidden = false;
                 }
             });
         });
     }
+
+    // Only one gallery video plays at a time. "play" does not bubble, hence the capture.
+    videosGrid?.addEventListener('play', (event) => {
+        videosGrid.querySelectorAll('video').forEach(v => { if (v !== event.target) v.pause(); });
+    }, true);
 
     // Lightbox & Dynamic Carousel Functionality
     const lightbox = document.getElementById('lightbox');

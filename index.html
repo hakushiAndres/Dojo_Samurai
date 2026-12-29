@@ -334,22 +334,44 @@
                 <!-- GALERIA_V2_END -->
             </div>
 
-            <div class="modern-gallery-grid gallery-video-grid" id="videos-grid" hidden>
-                <div class="gallery-item video-item">
-                    <video controls preload="none">
-                        <source src="assets/galeria/VID-20260219-WA0062.mp4" type="video/mp4">
-                    </video>
-                </div>
-                <div class="gallery-item video-item">
-                    <video controls preload="none">
-                        <source src="assets/galeria/VID-20260219-WA0063.mp4" type="video/mp4">
-                    </video>
-                </div>
-                <div class="gallery-item video-item">
-                    <video controls preload="none">
-                        <source src="assets/galeria/VID_20260317_080835_877.mp4" type="video/mp4">
-                    </video>
-                </div>
+            <div class="gallery-video-grid" id="videos-grid" aria-label="Videos del dojo" hidden>
+                <!-- script.js moves data-poster to poster when this tab opens, so the home does not download nine hidden images. -->
+                <figure class="gallery-video gallery-video--featured">
+                    <video controls muted playsinline preload="none" width="1280" height="720" data-poster="/public/videos/00-resumen.jpg" src="/public/videos/00-resumen.mp4" aria-label="Video: Así se entrena en Dojo Samurai"></video>
+                    <figcaption>Así se entrena en Dojo Samurai</figcaption>
+                </figure>
+                <figure class="gallery-video">
+                    <video controls muted playsinline preload="none" width="1280" height="720" data-poster="/public/videos/01-patadas.jpg" src="/public/videos/01-patadas.mp4" aria-label="Video: Patadas"></video>
+                    <figcaption>Patadas</figcaption>
+                </figure>
+                <figure class="gallery-video">
+                    <video controls muted playsinline preload="none" width="1280" height="720" data-poster="/public/videos/02-golpes-en-avance.jpg" src="/public/videos/02-golpes-en-avance.mp4" aria-label="Video: Golpes en avance"></video>
+                    <figcaption>Golpes en avance</figcaption>
+                </figure>
+                <figure class="gallery-video">
+                    <video controls muted playsinline preload="none" width="1280" height="720" data-poster="/public/videos/03-defensas.jpg" src="/public/videos/03-defensas.mp4" aria-label="Video: Defensas"></video>
+                    <figcaption>Defensas</figcaption>
+                </figure>
+                <figure class="gallery-video">
+                    <video controls muted playsinline preload="none" width="1280" height="720" data-poster="/public/videos/04-combinacion.jpg" src="/public/videos/04-combinacion.mp4" aria-label="Video: Combinación"></video>
+                    <figcaption>Combinación</figcaption>
+                </figure>
+                <figure class="gallery-video">
+                    <video controls muted playsinline preload="none" width="1280" height="720" data-poster="/public/videos/05-golpes-en-grupo.jpg" src="/public/videos/05-golpes-en-grupo.mp4" aria-label="Video: Golpes en grupo"></video>
+                    <figcaption>Golpes en grupo</figcaption>
+                </figure>
+                <figure class="gallery-video">
+                    <video controls muted playsinline preload="none" width="1280" height="720" data-poster="/public/videos/06-kata-1.jpg" src="/public/videos/06-kata-1.mp4" aria-label="Video: Kata"></video>
+                    <figcaption>Kata</figcaption>
+                </figure>
+                <figure class="gallery-video">
+                    <video controls muted playsinline preload="none" width="1280" height="720" data-poster="/public/videos/07-kata-2.jpg" src="/public/videos/07-kata-2.mp4" aria-label="Video: Kata en grupo"></video>
+                    <figcaption>Kata en grupo</figcaption>
+                </figure>
+                <figure class="gallery-video">
+                    <video controls muted playsinline preload="none" width="1280" height="720" data-poster="/public/videos/08-saludo-final.jpg" src="/public/videos/08-saludo-final.mp4" aria-label="Video: Saludo final"></video>
+                    <figcaption>Saludo final</figcaption>
+                </figure>
             </div>
           <div class="gallery-cta">
                 <div><h3>¿Quieres conocer nuestro entrenamiento?</h3>

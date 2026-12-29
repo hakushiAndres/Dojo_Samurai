@@ -184,3 +184,20 @@ test('production enhancement reads embedded JSON without a fetch and opens the s
     assert.equal(opened.data.length, 11);
     assert.equal(opened.data[2].image, photos[2].image);
 });
+
+test('video gallery lists the nine clips in order with their files, posters and accessible names', () => {
+    const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const figures = home.match(/<figure class="gallery-video[ "][\s\S]*?<\/figure>/g);
+    assert.deepEqual(figures.map(figure => figure.match(/<figcaption>(.*?)<\/figcaption>/)[1]), [
+        'Así se entrena en Dojo Samurai', 'Patadas', 'Golpes en avance', 'Defensas', 'Combinación',
+        'Golpes en grupo', 'Kata', 'Kata en grupo', 'Saludo final']);
+    assert.match(figures[0], /gallery-video--featured/);
+    for (const figure of figures) {
+        const title = figure.match(/<figcaption>(.*?)<\/figcaption>/)[1];
+        assert.match(figure, /<video controls muted playsinline preload="none" width="1280" height="720"/);
+        assert.ok(figure.includes(`aria-label="Video: ${title}"`));
+        const poster = figure.match(/data-poster="\/(public\/videos\/[\w-]+)\.jpg"/)[1];
+        assert.ok(figure.includes(`src="/${poster}.mp4"`));
+        for (const extension of ['jpg', 'mp4']) assert.ok(fs.existsSync(path.join(root, `${poster}.${extension}`)));
+    }
+});
